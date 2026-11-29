@@ -135,3 +135,20 @@ Threat Hunter newcomer  | 78%    4                   | 1%   7%   17%  20%  20%  
 Threat Hunter tracker   | 16%    6                   | 1%   0%   1%   1%   2%   11%  84%
 Threat Hunter ideal     | 100%   2                   | 1%   54%  45%  0%   0%   0%   0%
 SOC Analyst is unchanged. The list now only says how many groups fit the clues. Reading the board is what wins: the tracker player goes cold 84% of the time, the newcomer 22%.
+
+## Round 9: the list reads Home cells; a clue the board already answered waits
+The suspect list keeps what the Home column proved (a green Home pins the country, a grey one rules it out) and leaves the other columns to the player.
+Each wrong guess reveals the next clue the board has not already answered: a clue is answered when every fact it states sits in a column some row shows green.
+SOC Analyst   player    | mean  median P90 | 1    2    3    4    5    6-9  10+
+SOC Analyst   random    | 26.47 26     47  | 2%   2%   2%   2%   2%   8%   83%
+SOC Analyst   newcomer  | 2.26  2      3   | 10%  57%  29%  4%   0%   0%   0%
+SOC Analyst   tracker   | 2.69  3      4   | 10%  35%  36%  15%  4%   0%   0%
+SOC Analyst   ideal     | 1.99  2      2   | 3%   96%  1%   0%   0%   0%   0%
+Threat Hunter player    | win    median when solved | 1    2    3    4    5    6    cold
+Threat Hunter random    | 3%     4                   | 1%   1%   1%   1%   1%   1%   97%
+Threat Hunter newcomer  | 78%    4                   | 1%   7%   17%  20%  21%  13%  22%
+Threat Hunter tracker   | 30%    5                   | 1%   2%   3%   4%   9%   11%  70%
+Threat Hunter ideal     | 100%   2                   | 1%   54%  45%  0%   0%   0%   0%
+The tracker gains (SOC 2.91 -> 2.69 mean, Hunter 16% -> 30% wins); the others barely move.
+Wasted clues, from a careful player picking among the groups its rows allow (20 games per case): before, 85 of 1597 SOC reveals and 56 of 3430 Hunter
+reveals stated only facts the board already showed green; now 0 and 2. A home clue after a green Home fell from 102 to 21; those 21 also state a type, which no column shows.

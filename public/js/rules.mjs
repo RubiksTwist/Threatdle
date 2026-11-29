@@ -172,34 +172,44 @@ export function cells(mode, g, f) {
 }
 
 // ---------- a game, recomputed from the guess list ----------
-// The mode's opening clues show before any guess, and each wrong guess shows one more. Row i compares guess i with the culprit folded with the clues shown when it was made.
+// A clue the board already answers: every fact it states sits in a column that some row has shown green.
+const COLUMN_OF = { home: 'home', motive: 'motive', targets: 'targets' };
+const spent = (mode, clue, rows) => {
+  const keys = Object.keys(clue.facts || {});
+  return keys.length > 0 && keys.every(k => MODES[mode].cols.includes(COLUMN_OF[k]) && rows.some(r => r.cells.find(c => c.k === COLUMN_OF[k]).tone === 'hit'));
+};
+
+// The mode's opening clues show before any guess. Each wrong guess reveals the next clue in case order that the board has not
+// already answered (or the next one, if all have been). Row i compares guess i with the culprit folded with the clues shown when it was made.
 export function play(mode, kase, guesses, byId) {
-  const n = kase.clues.length, { max, open } = MODES[mode], culprit = byId[kase.culprit];
-  const at = k => fold(culprit, kase.clues.slice(0, Math.min(n, k)));
-  const rows = guesses.map((id, i) => {
-    const g = id === culprit.id ? at(i + open) : byId[id];
-    return { id, name: displayName(g), home: g.home, correct: id === culprit.id, cells: cells(mode, g, compare(g, at(i + open))) };
-  });
+  const { max, open } = MODES[mode], culprit = byId[kase.culprit], all = kase.clues.map((_, i) => i);
+  const order = all.slice(0, open), rows = [];
+  for (const id of guesses) {
+    const p = fold(culprit, order.map(i => kase.clues[i])), g = id === culprit.id ? p : byId[id];
+    rows.push({ id, name: displayName(g), home: g.home, correct: id === culprit.id, cells: cells(mode, g, compare(g, p)) });
+    const rest = all.filter(i => !order.includes(i));
+    if (rest.length && !rows.at(-1).correct) order.push(rest.find(i => !spent(mode, kase.clues[i], rows)) ?? rest[0]);
+  }
   const solved = guesses.at(-1) === culprit.id;
   const status = solved ? 'solved' : max && guesses.length >= max ? 'cold' : 'playing';
-  const shown = status === 'playing' ? Math.min(n, guesses.length + open) : n;
-  return { rows, status, tries: guesses.length, clues: kase.clues.slice(0, shown).map(shownClue), clueCount: n };
+  const shown = status === 'playing' ? order : [...order, ...all.filter(i => !order.includes(i))];
+  return { rows, status, tries: guesses.length, clues: shown.map(i => shownClue(kase.clues[i])), clueCount: kase.clues.length };
 }
 
 // What a shown clue tells the page: its words and the checkable facts they state. Tool ids stay on the server.
 export const shownClue = c => { const { tools, ...facts } = c.facts || {}; return { kind: c.kind, text: c.text, facts }; };
 
 // The suspect tracker: which candidates the player can still believe, from what the page already shows.
-// A candidate stays if it fits every shown clue and was not guessed wrong. The page never reads the rows for the player: that is
-// the game (in Threat Hunter it would name the culprit after one accusation). The simulator's ideal player passes readRows, and
-// then a candidate also stays only if comparing each guess with it (folded with the clues shown when the row was made) gives the
-// row the player got. Tools need server data, so they are skipped. The culprit always stays: the server built each row the same way.
+// A candidate stays if it fits every shown clue, was not guessed wrong, and comparing each guess with it (folded with the clues
+// shown when the row was made) gives the Home cell the player got. Like Wordle's keyboard, the list keeps what the board proved
+// and leaves the rest of each row to the player: reading every column named the Threat Hunter culprit after one accusation.
+// The simulator's ideal player passes readRows to read them all. Tools need server data, so they are never read.
+// The culprit always stays: the server built each row the same way from the same public facts.
 export function possible(mode, candidates, clues, rows, byId, readRows = false) {
-  const cols = MODES[mode].cols.filter(k => k !== 'tools');
+  const cols = readRows ? MODES[mode].cols.filter(k => k !== 'tools') : ['home'];
   return candidates.filter(x => fitsAll(x, clues) && rows.every((r, i) => {
     if (r.correct) return r.id === x.id;
     if (r.id === x.id) return false;
-    if (!readRows) return true;
     const g = byId[r.id], got = cells(mode, g, compare(g, fold(x, clues.slice(0, i + MODES[mode].open))));
     return cols.every(k => { const a = got.find(c => c.k === k), b = r.cells.find(c => c.k === k); return a.tone === b.tone && (a.arrow || '') === (b.arrow || ''); });
   }));

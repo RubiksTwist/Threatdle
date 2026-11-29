@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { play, possible, shownClue } from '../public/js/rules.mjs';
+import { play, possible, shownClue, homeOf, fold } from '../public/js/rules.mjs';
 
 // Runs the tracker the way the page does: public pool facts only, and only what /api/guess returned.
 const read = p => JSON.parse(readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
@@ -37,15 +37,18 @@ test('on every drafted case the culprit is never ruled out, and the suspect list
 });
 
 for (const mode of ['analyst', 'hunter']) {
-  test(`in ${mode} a row rules out only the group guessed; reading the rest of the row is the player's job`, () => {
+  test(`in ${mode} a row rules out the group guessed and the homes it disproves, and nothing else`, () => {
     const kase = cases.find(c => c.mode === mode);
     const list = mode === 'analyst' ? pub.filter(a => a.roster) : pub;
     const clues = play(mode, kase, [], serverById).clues;
     const before = possible(mode, list, clues, [], byId);
-    const wrong = before.find(a => a.id !== kase.culprit);
+    const wrong = before.find(a => a.id !== kase.culprit && a.home);
     const g = play(mode, kase, [wrong.id], serverById);
     const after = possible(mode, list, clues, g.rows, byId);
-    assert.deepEqual(after.map(a => a.id), before.filter(a => a.id !== wrong.id).map(a => a.id));
+    const green = g.rows[0].cells.find(c => c.k === 'home').tone === 'hit', sameHome = a => homeOf(fold(a, clues)) === homeOf(wrong);
+    assert.ok(after.some(a => a.id === kase.culprit) && !after.some(a => a.id === wrong.id));
+    assert.ok(after.every(a => sameHome(a) === green), green ? 'only that home stays' : 'that home is out');
+    assert.ok(after.length < before.length, `${before.length} -> ${after.length}`);
   });
 }
 

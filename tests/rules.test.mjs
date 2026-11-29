@@ -131,6 +131,21 @@ test('play: a row folds only the clues shown when it was made', () => {
   assert.deepEqual(g3.rows.map(r => r.cells.find(c => c.k === 'targets').tone), ['miss', 'near']);
 });
 
+test('play: a clue the board already answers waits, and the next one comes instead', () => {
+  const hid = { kind: 'hid', text: 'Hid well.', facts: {} }, wiped = { kind: 'hid', text: 'Wiped logs.', facts: {} };
+  const sk = { culprit: 'G1', clues: [hid, kase.clues[2], wiped] };
+  const texts = (k, guesses) => R.play('hunter', k, guesses, byId).clues.map(c => c.text);
+  // Cozy Bear turns Home green on Russia, so "From Russia." waits.
+  assert.deepEqual(texts(sk, ['G2']), ['Hid well.', 'Wiped logs.']);
+  // A Chinese guess leaves the home open, so the clues come in case order.
+  assert.deepEqual(texts(sk, ['G3']), ['Hid well.', 'From Russia.']);
+  // With nothing else left it still comes, and a solved game shows every clue.
+  assert.deepEqual(texts(sk, ['G2', 'G3']), ['Hid well.', 'Wiped logs.', 'From Russia.']);
+  assert.deepEqual(texts(sk, ['G1']), ['Hid well.', 'From Russia.', 'Wiped logs.']);
+  // A fact no column shows (type) never counts as answered.
+  assert.deepEqual(texts({ culprit: 'G1', clues: [hid, kase.clues[1], wiped] }, ['G2']), ['Hid well.', 'A state actor.']);
+});
+
 test('play: analyst has 5 columns and no cap; solving shows every clue', () => {
   const g = R.play('analyst', kase, ['G2', 'G3', 'G1'], byId);
   assert.equal(g.status, 'solved');
