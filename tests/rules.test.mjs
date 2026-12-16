@@ -195,17 +195,30 @@ test('share text carries case number, mode, score, grid and streak', () => {
   const s = R.shareText({ mode: 'analyst', caseNumber: 12, status: 'solved', rows: won.rows, streak: 4 });
   const lines = s.split('\n');
   assert.equal(lines[0], 'Threatdle #12 · SOC Analyst · 2 guesses · 🔥4');
-  assert.equal(lines.length, 3);
+  assert.equal(lines.length, 4);
   assert.equal(lines[2], '🟩🟩🟩🟩🟩');
+  assert.equal(lines[3], 'https://threatdle.com/', 'a friend can tap through to play');
   const h = R.shareText({ mode: 'hunter', caseNumber: 3, status: 'cold', rows: R.play('hunter', kase, ['G3'], byId).rows, streak: 0 });
-  assert.match(h, /^Threatdle #3 · Threat Hunter X\/6 · 🔥0\n/);
+  assert.match(h, /^Threatdle #3 · Threat Hunter X\/6\n/, 'no 🔥0 after a loss');
   assert.equal([...h.split('\n')[1]].filter(c => c !== '️').length, 6);
+});
+
+test('search puts an exact name or alias above longer names that start with it', () => {
+  const e = (label, ...aliases) => ({ id: label, label, key: R.norm(label), names: [label, ...aliases].map(R.norm) });
+  const all = [e('APT111'), e('Test Panda', 'APT1', 'Test Crew'), e('APT16'), e('Test Bear', 'APT99')];
+  const hits = R.rankSearch(all, R.norm('APT1'));
+  assert.equal(hits[0].label, 'Test Panda');
+  assert.equal(hits[0].exact, true);
+  assert.deepEqual(hits.slice(1).map(h => h.label), ['APT16', 'APT111'], 'then longer names, shortest first');
+  assert.equal(R.rankSearch(all, R.norm('apt 99'))[0].label, 'Test Bear', 'punctuation and case still ignored');
+  assert.deepEqual(R.rankSearch(all, R.norm('crew')).map(h => h.label), ['Test Panda'], 'substrings still match');
+  assert.equal(R.rankSearch(all, R.norm('zzz')).length, 0);
 });
 
 test('share grid uses only green, yellow, black and arrows', () => {
   const unknown = A('U', { since: null, targets: [], motive: [] });
   const rows = R.play('hunter', kase, ['G4', 'U'], { ...byId, U: unknown }).rows;
-  const grid = R.shareText({ mode: 'hunter', caseNumber: 1, status: 'playing', rows, streak: 0 }).split('\n').slice(1).join('');
+  const grid = R.shareText({ mode: 'hunter', caseNumber: 1, status: 'playing', rows, streak: 0 }).split('\n').slice(1, -1).join('');
   assert.ok(rows.some(r => r.cells.some(c => c.tone === 'unk')), 'the fixture has an unknown cell');
   assert.deepEqual([...new Set(grid.replace(/️/g, ''))].filter(c => !['🟩', '🟨', '⬛', '⬆', '⬇'].includes(c)), []);
 });
@@ -213,8 +226,8 @@ test('share grid uses only green, yellow, black and arrows', () => {
 test('share text keeps a long analyst game short', () => {
   const rows = Array.from({ length: 20 }, () => ({ cells: [{ tone: 'miss' }] }));
   const lines = R.shareText({ mode: 'analyst', caseNumber: 1, status: 'solved', rows, streak: 1 }).split('\n');
-  assert.equal(lines.length, 1 + R.SHARE_ROWS + 1);
-  assert.equal(lines.at(-2), '+12 more');
+  assert.equal(lines.length, 1 + R.SHARE_ROWS + 1 + 1);
+  assert.equal(lines.at(-3), '+12 more');
 });
 
 test('streaks: only consecutive wins count; a missed day or a loss resets', () => {

@@ -237,7 +237,21 @@ export function shareText({ mode, caseNumber, status, rows, streak }) {
   const score = mode === 'hunter' ? `${status === 'solved' ? n : 'X'}/${MODES.hunter.max}` : `${n} ${n === 1 ? 'guess' : 'guesses'}`;
   const sep = mode === 'hunter' ? ' ' : ' · ';
   const lines = rows.length > SHARE_ROWS ? [...rows.slice(0, SHARE_ROWS - 1).map(shareRow), `+${n - SHARE_ROWS} more`, shareRow(rows.at(-1))] : rows.map(shareRow);
-  return [`Threatdle #${caseNumber} · ${MODES[mode].name}${sep}${score} · 🔥${streak}`, ...lines].join('\n');
+  return [`Threatdle #${caseNumber} · ${MODES[mode].name}${sep}${score}${streak > 0 ? ` · 🔥${streak}` : ''}`, ...lines, SITE].join('\n');
+}
+export const SITE = 'https://threatdle.com/';
+
+// ---------- search ----------
+// Search ignores case, spaces and punctuation, so "apt 28", "APT-28" and "apt28" all find APT28.
+export const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+// entries: [{ key: norm(display name), names: norm of every name and alias, label }]. Returns the matches, best first,
+// each with exact = true when q is one of its names: an exact name, then display-name prefixes (shortest first),
+// then any other name's prefix, then substrings. Typing "APT1" must never put APT16 above the group called APT1.
+export function rankSearch(entries, q) {
+  const tier = e => (e.names.includes(q) ? 0 : e.key.startsWith(q) ? 1 : e.names.some(n => n.startsWith(q)) ? 2 : e.names.some(n => n.includes(q)) ? 3 : -1);
+  return entries.map(e => ({ e, t: tier(e) })).filter(x => x.t >= 0)
+    .sort((a, b) => a.t - b.t || (a.t === 1 ? a.e.label.length - b.e.label.length : 0))
+    .map(({ e, t }) => ({ ...e, exact: t === 0 }));
 }
 
 // ---------- streak: per mode, only today's case builds it ----------

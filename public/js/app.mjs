@@ -1,6 +1,6 @@
 // Threatdle client. The server holds the answers: the page sends the guess list and draws what comes back.
 // Per mode: game = { today, guesses, view, busy }. today = GET /api/today; view = the last POST /api/guess reply (rows, clues, status, result).
-import { MODES, COUNTRY, KINDS, SECTIONS, other, sectionOf, displayName, shareText, nextStreak, currentStreak, possible } from './rules.mjs';
+import { MODES, COUNTRY, KINDS, SECTIONS, other, sectionOf, displayName, shareText, nextStreak, currentStreak, possible, norm, rankSearch } from './rules.mjs';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -14,6 +14,7 @@ const fmt = n => n.toLocaleString('en-US');
 const ord = n => fmt(n) + (n % 100 > 10 && n % 100 < 14 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const one = mode => MODES[mode].who.replace(/s$/, '');
+const who = (mode, n) => (n === 1 ? one(mode) : MODES[mode].who);
 
 let POOL = [], byId = {}, ROSTER = [], mode = 'analyst';
 const games = { analyst: null, hunter: null };
@@ -34,8 +35,6 @@ function suspects(m) {
 const finished = m => statusOf(m) !== 'playing';
 // The groups a mode guesses from: the Most Wanted in SOC Analyst, every group in Threat Hunter.
 const listOf = m => (m === 'analyst' ? ROSTER : POOL);
-// Search ignores case, spaces and punctuation, so "apt 28", "APT-28" and "apt28" all find APT28.
-const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
 async function loadToday(m) {
   const t = await api(`/api/today?mode=${m}`);
@@ -89,7 +88,7 @@ function clueList(clues, total, freshIndex) {
   for (let i = clues.length - 1; i >= 0; i--) {
     const c = clues[i], now = i === clues.length - 1;
     items.push(`<li class="clue ${now ? 'now' : ''} ${i === freshIndex && i > 0 && !reduce() ? 'lift' : ''}" ${now ? 'id="newClue" tabindex="-1"' : ''}>
-      <span class="tag t-${c.kind}">${icon(c.kind)}${KINDS[c.kind]}</span><span class="txt">${esc(c.text)}</span><span class="no" aria-label="clue ${i + 1} of ${total}">${i + 1}/${total}</span></li>`);
+      <span class="tag t-${c.kind}">${icon(c.kind)}${KINDS[c.kind]}</span>${now ? `<span class="txt">${esc(c.text)}</span>` : `<button type="button" class="txtb" aria-expanded="false"><span class="txt">${esc(c.text)}</span></button>`}<span class="no" aria-label="clue ${i + 1} of ${total}">${i + 1}/${total}</span></li>`);
   }
   return `<ol class="clues">${items.join('')}</ol>`;
 }
@@ -130,7 +129,7 @@ function distribution(m, res, mine) {
   const d = res.distribution, keys = Object.keys(d).sort((a, b) => (a === 'X') - (b === 'X') || parseInt(a) - parseInt(b));
   const max = Math.max(...Object.values(d));
   const label = k => (k === 'X' ? 'Cold' : k);
-  return `<h3 id="distH">How everyone did</h3><ul class="dist" aria-labelledby="distH">${keys.map(k => `<li class="${k === mine ? 'me' : ''}">
+  return `<h3 id="distH">How everyone did</h3><ul class="dist" aria-labelledby="distH">${keys.map(k => `<li class="${k === mine ? 'me' : ''} ${k === 'X' ? 'cold' : ''}">
     <span>${label(k)}</span><span class="bar" style="width:${Math.max(8, Math.round((100 * d[k]) / max))}%"><span class="vh">${k === 'X' ? 'went cold' : plural(+k || 10, m === 'hunter' ? 'accusation' : 'guess', m === 'hunter' ? 'accusations' : 'guesses')}${k === '10+' ? ' or more' : ''}: </span>${fmt(d[k])}${k === mine ? '<span class="vh"> (you)</span>' : ''}</span></li>`).join('')}</ul>`;
 }
 
@@ -148,7 +147,7 @@ function endScreen(m) {
     <h2 class="stampE ${won ? 'ok' : ''}" id="endH" tabindex="-1">${won ? 'Solved' : 'Case gone cold'}</h2>
     <p class="sub">${sub}</p>
     ${card(res.culprit, won ? 'Guilty' : 'It was them')}
-    <p class="crowdEnd">${won ? `You're the ${ord(res.rank)} ${one(m)} to close it today.` : `${fmt(res.solvedCount)} ${MODES[m].who} closed it today.`}</p>
+    <p class="crowdEnd">${won ? `You're the ${ord(res.rank)} ${one(m)} to close it today.` : `${fmt(res.solvedCount)} ${who(m, res.solvedCount)} closed it today.`}</p>
     ${won && res.betterThan >= 50 ? `<p class="better">Better than <b>${res.betterThan}%</b> of ${MODES[m].who} today</p>` : ''}
     ${distribution(m, res, mine)}
     <h3>What happened</h3><p class="wh">${esc(res.story)}</p>
@@ -188,8 +187,9 @@ function render() {
   if (finished(mode)) h += endScreen(mode);
   const left = suspects(mode).size;
   const poss = finished(mode) ? '' : `<span class="poss"><b>${left}</b> possible</span>`;
+  const status = statusOf(mode), meterText = status === 'solved' ? `Solved in ${used}` : status === 'cold' ? 'Gone cold' : `${MODES.hunter.max - used} left`;
   const head = mode === 'hunter'
-    ? `<span class="meter" role="img" aria-label="${MODES.hunter.max - used} of ${MODES.hunter.max} accusations left">${Array.from({ length: MODES.hunter.max }, (_, i) => `<i class="${i < MODES.hunter.max - used ? 'on' : ''}"></i>`).join('')}<b>${MODES.hunter.max - used} left</b></span>${poss}`
+    ? `<span class="meter" role="img" aria-label="${status === 'playing' ? `${MODES.hunter.max - used} of ${MODES.hunter.max} accusations left` : meterText}">${Array.from({ length: MODES.hunter.max }, (_, i) => `<i class="${i < MODES.hunter.max - used ? 'on' : ''}"></i>`).join('')}<b>${meterText}</b></span>${poss}`
     : `<span class="gcount"><b>${used}</b> ${used === 1 ? 'guess' : 'guesses'}</span>${poss}`;
   const legend = MODES[mode].cols.map(k => `<span class="fc">${LEGEND[k]}</span>`).join('');
   h += `<section class="caseE" aria-label="Case file">
@@ -199,10 +199,10 @@ function render() {
       <h2 class="fbH" id="fbH">Your ${mode === 'hunter' ? 'accusations' : 'guesses'}</h2>
       ${rows.length ? `<div class="fbr ${mode === 'analyst' ? 'r5' : ''} head" aria-hidden="true"><span class="fn"></span>${legend}</div>
         <ol class="rows">${rows.slice().reverse().map((r, i) => row(mode, r, i === 0 && fresh.row)).join('')}</ol>
-        <p class="fkey"><i class="sw hit"></i>Same <i class="sw near"></i>Close <i class="sw miss"></i>No <span>↑ culprit is newer · ↓ older</span><span>Victims: the country it hit most; amber = the culprit hit it too</span>${mode === 'hunter' ? '<span>Tools: how many the culprit shares with your guess</span>' : ''}</p>`
+        <p class="fkey"><i class="sw hit"></i>Same <i class="sw near"></i>Close <i class="sw miss"></i>No <i class="sw unk"></i>Unknown <span>↑ culprit is newer · ↓ older</span><span>Victims: the country it hit most; amber = the culprit hit it too</span><span>Targets leave out governments, which almost every group hits</span>${mode === 'hunter' ? '<span>Tools: how many the culprit shares with your guess</span>' : ''}</p>`
       : `<p class="empty">Not sure? <b>Browse</b> ${mode === 'analyst' ? `the ${ROSTER.length} Most Wanted` : `all ${POOL.length} groups`}. Each ${mode === 'hunter' ? 'accusation' : 'guess'} lands here, compared with the culprit.</p>`}
     </section>
-    ${finished(mode) ? '' : `<p class="crowd">${g.today.solvedCount ? `${fmt(g.today.solvedCount)} ${MODES[mode].who} closed this case today` : `Be the first ${one(mode)} to close this case today`}</p>`}`;
+    ${finished(mode) ? '' : `<p class="crowd">${g.today.solvedCount ? `${fmt(g.today.solvedCount)} ${who(mode, g.today.solvedCount)} closed this case today` : `Be the first ${one(mode)} to close this case today`}</p>`}`;
   $('#board').innerHTML = h;
   fresh = { row: false, clue: -1 };
   bar.hidden = finished(mode);
@@ -290,13 +290,13 @@ function combobox(input, list, items, none) {
   const draw = () => {
     const q = norm(input.value);
     if (!q) return close(false);
-    const all = items().filter(x => !games[mode]?.guesses.includes(x.id)), live = suspects(mode);
-    shown = all.filter(x => x.key.startsWith(q)).sort((a, b) => a.label.length - b.label.length)
-      .concat(all.filter(x => !x.key.startsWith(q) && x.q.includes(q)))
-      .map(x => ({ ...x, out: !live.has(x.id) })).sort((a, b) => a.out - b.out).slice(0, 6);
+    const guessed = games[mode]?.guesses ?? [], live = suspects(mode);
+    // An exact name stays first even when ruled out or guessed, so Enter never sends a different group.
+    shown = rankSearch(items(), q).map(x => ({ ...x, done: guessed.includes(x.id), out: !live.has(x.id) }))
+      .sort((a, b) => b.exact - a.exact || a.done - b.done || a.out - b.out).slice(0, 6);
     sel = Math.min(sel, Math.max(0, shown.length - 1));
     list.innerHTML = shown.length
-      ? shown.map((x, i) => `<li role="option" id="${list.id}${i}" data-i="${i}" aria-selected="${i === sel}" class="${x.out ? 'ruled' : ''}">${x.flag}<span><b>${esc(x.label)}</b><small>${esc(x.sub)}</small></span>${x.out ? '<i>Ruled out</i>' : ''}</li>`).join('')
+      ? shown.map((x, i) => `<li role="option" id="${list.id}${i}" data-i="${i}" aria-selected="${i === sel}" ${x.done ? 'aria-disabled="true"' : ''} class="${x.done || x.out ? 'ruled' : ''}">${x.flag}<span><b>${esc(x.label)}</b><small>${esc(x.sub)}</small></span>${x.done ? '<i>Guessed</i>' : x.out ? '<i>Ruled out</i>' : ''}</li>`).join('')
       : `<li class="none" role="option" aria-disabled="true" aria-selected="false">${none()}</li>`;
     list.hidden = false; input.setAttribute('aria-expanded', 'true');
     if (shown.length) input.setAttribute('aria-activedescendant', list.id + sel); else input.removeAttribute('aria-activedescendant');
@@ -304,6 +304,7 @@ function combobox(input, list, items, none) {
   const choose = i => {
     const x = shown[i];
     if (!x) { say(input.value.trim() ? 'Pick a group from the list.' : 'Type a group name first.'); input.focus(); return; }
+    if (x.done) { say(`${x.label} is already on your board.`); input.focus(); return; }
     close(true);
     accuse(x.id).then(() => { if (!finished(mode)) input.focus(); });
   };
@@ -320,7 +321,7 @@ function combobox(input, list, items, none) {
 const names = a => [displayName(a), a.name, ...a.aliases];
 const entry = a => ({ id: a.id, label: displayName(a), key: norm(displayName(a)), flag: flagImg(a, 'mini'),
   sub: [displayName(a) !== a.name ? a.name : null, ...a.aliases.filter(x => x !== displayName(a)).slice(0, 3)].filter(Boolean).join(' · '),
-  q: names(a).map(norm).join('|') });
+  names: names(a).map(norm) });
 const matches = (a, q) => !q || names(a).some(n => norm(n).includes(q));
 
 // Browse: the mode's groups, grouped by home. Groups the tracker rules out sink, greyed, and hide unless asked for or
@@ -373,6 +374,8 @@ async function start() {
   combobox($('#guess'), $('#aclist'), () => entries[mode],
     () => `${mode === 'analyst' ? 'Not on the Most Wanted' : 'No group by that name'}. Tap Browse to see all ${listOf(mode).length}.`);
   setupBrowse();
+  // Older clues are clamped to two lines; tap one to read it whole. The board re-renders, but its listeners stay.
+  $('#board').addEventListener('click', e => { const b = e.target.closest('.txtb'); if (b) b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); });
   $('#modes').onclick = e => { const b = e.target.closest('.mode'); if (b) go(b.dataset.mode); };
   const q = new URLSearchParams(location.search).get('mode');
   mode = MODES[q] ? q : MODES[store.get('mode', '')] ? store.get('mode', '') : 'analyst';
