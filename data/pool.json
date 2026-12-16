@@ -1,5 +1,5 @@
 {
- "version": "bf5aa94028",
+ "version": "cc5798b809",
  "actors": [
   {
    "id": "G0001",
@@ -255,8 +255,8 @@
    "since": 2004,
    "targets": [
     "Hospitality",
-    "NGOs",
     "Media",
+    "NGOs",
     "Transportation",
     "Civil society",
     "Individuals",
@@ -302,7 +302,8 @@
     "S0645",
     "S1187",
     "S1205",
-    "S9035"
+    "S9035",
+    "S1010"
    ]
   },
   {
@@ -351,8 +352,8 @@
    "targets": [
     "Legal",
     "Healthcare",
-    "Defense",
     "Telecommunications",
+    "Defense",
     "Finance",
     "Government"
    ],
@@ -408,6 +409,7 @@
    ],
    "since": 2004,
    "targets": [
+    "NGOs",
     "Military",
     "Government"
    ],
@@ -578,8 +580,8 @@
    ],
    "since": 2008,
    "targets": [
-    "NGOs",
     "Media",
+    "NGOs",
     "Civil society",
     "Education",
     "Technology",
@@ -726,8 +728,8 @@
    "targets": [
     "Critical infrastructure",
     "Manufacturing",
-    "Defense",
     "Telecommunications",
+    "Defense",
     "Government"
    ],
    "victims": [],
@@ -798,16 +800,16 @@
    "targets": [
     "Pharmaceuticals",
     "Legal",
-    "NGOs",
     "Media",
+    "NGOs",
     "Civil society",
     "Energy",
     "Military",
     "Healthcare",
     "Defense",
     "Education",
-    "Technology",
     "Finance",
+    "Technology",
     "Government"
    ],
    "victims": [],
@@ -850,8 +852,8 @@
    "targets": [
     "Transportation",
     "Private sector",
-    "Defense",
     "Telecommunications",
+    "Defense",
     "Technology"
    ],
    "victims": [
@@ -1019,6 +1021,7 @@
    ],
    "since": 2010,
    "targets": [
+    "Manufacturing",
     "Private sector",
     "Defense",
     "Education",
@@ -1131,8 +1134,8 @@
    "since": 2009,
    "targets": [
     "Media",
-    "Manufacturing",
     "Military",
+    "Manufacturing",
     "Telecommunications",
     "Government"
    ],
@@ -1203,10 +1206,10 @@
    "targets": [
     "Media",
     "Healthcare",
-    "Defense",
     "Telecommunications",
-    "Technology",
+    "Defense",
     "Finance",
+    "Technology",
     "Government"
    ],
    "victims": [
@@ -1699,8 +1702,8 @@
     "Media",
     "Transportation",
     "Healthcare",
-    "Technology",
-    "Finance"
+    "Finance",
+    "Technology"
    ],
    "victims": [
     "US"
@@ -2097,8 +2100,8 @@
    ],
    "since": 2014,
    "targets": [
-    "NGOs",
     "Media",
+    "NGOs",
     "Transportation",
     "Civil society",
     "Individuals",
@@ -2842,8 +2845,8 @@
    "since": 2014,
    "targets": [
     "Individuals",
-    "Technology",
-    "Finance"
+    "Finance",
+    "Technology"
    ],
    "victims": [
     "US",
@@ -3480,8 +3483,8 @@
    "since": 2016,
    "targets": [
     "Healthcare",
-    "Defense",
     "Telecommunications",
+    "Defense",
     "Finance",
     "Government"
    ],
@@ -3680,7 +3683,9 @@
     "Financial Gain"
    ],
    "since": 2018,
-   "targets": [],
+   "targets": [
+    "Technology"
+   ],
    "victims": [
     "US"
    ],
@@ -3750,8 +3755,8 @@
    "since": 2014,
    "targets": [
     "Healthcare",
-    "Technology",
-    "Finance"
+    "Finance",
+    "Technology"
    ],
    "victims": [
     "US",
@@ -3902,8 +3907,8 @@
     "Legal",
     "NGOs",
     "Healthcare",
-    "Defense",
     "Telecommunications",
+    "Defense",
     "Education",
     "Technology",
     "Government"
@@ -4132,6 +4137,7 @@
    "targets": [
     "Military",
     "Private sector",
+    "Defense",
     "Government"
    ],
    "victims": [
@@ -4308,8 +4314,8 @@
    "targets": [
     "Food and agriculture",
     "Pharmaceuticals",
-    "Manufacturing",
     "Military",
+    "Manufacturing",
     "Healthcare",
     "Defense",
     "Finance",
@@ -4451,8 +4457,8 @@
    "targets": [
     "Energy",
     "Military",
-    "Defense",
     "Telecommunications",
+    "Defense",
     "Education",
     "Technology",
     "Government"
@@ -4607,12 +4613,12 @@
     "NGOs",
     "Transportation",
     "Civil society",
-    "Manufacturing",
     "Military",
+    "Manufacturing",
     "Healthcare",
     "Defense",
-    "Technology",
     "Finance",
+    "Technology",
     "Government"
    ],
    "victims": [
@@ -4649,8 +4655,8 @@
    ],
    "since": 2019,
    "targets": [
-    "NGOs",
     "Media",
+    "NGOs",
     "Telecommunications",
     "Education",
     "Government"
@@ -4801,17 +4807,17 @@
    "targets": [
     "Pharmaceuticals",
     "Legal",
-    "NGOs",
     "Media",
+    "NGOs",
     "Transportation",
     "Civil society",
     "Energy",
     "Military",
     "Healthcare",
-    "Defense",
     "Telecommunications",
-    "Technology",
+    "Defense",
     "Finance",
+    "Technology",
     "Government"
    ],
    "victims": [
@@ -4895,8 +4901,8 @@
     "Transportation",
     "Individuals",
     "Telecommunications",
-    "Technology",
     "Finance",
+    "Technology",
     "Government"
    ],
    "victims": [
@@ -5164,8 +5170,8 @@
    ],
    "since": 2007,
    "targets": [
-    "Defense",
-    "Telecommunications"
+    "Telecommunications",
+    "Defense"
    ],
    "victims": [
     "US",
@@ -5276,18 +5282,18 @@
    "since": 2014,
    "targets": [
     "Legal",
-    "NGOs",
     "Media",
+    "NGOs",
     "Transportation",
     "Civil society",
     "Individuals",
     "Energy",
     "Military",
-    "Defense",
     "Telecommunications",
+    "Defense",
     "Education",
-    "Technology",
     "Finance",
+    "Technology",
     "Government"
    ],
    "victims": [],
@@ -5711,12 +5717,12 @@
    "targets": [
     "Pharmaceuticals",
     "Legal",
-    "NGOs",
     "Media",
+    "NGOs",
     "Civil society",
     "Energy",
-    "Manufacturing",
     "Military",
+    "Manufacturing",
     "Healthcare",
     "Defense",
     "Education",
@@ -5811,8 +5817,8 @@
    "since": 2022,
    "targets": [
     "Energy",
-    "Defense",
     "Telecommunications",
+    "Defense",
     "Technology",
     "Government"
    ],
@@ -5940,8 +5946,8 @@
    "since": 2023,
    "targets": [
     "Individuals",
-    "Technology",
-    "Finance"
+    "Finance",
+    "Technology"
    ],
    "victims": [
     "IN",
