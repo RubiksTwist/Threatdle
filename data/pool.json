@@ -1,5 +1,5 @@
 {
- "version": "cc5798b809",
+ "version": "ad784de9e2",
  "actors": [
   {
    "id": "G0001",
@@ -2105,8 +2105,8 @@
     "Transportation",
     "Civil society",
     "Individuals",
-    "Manufacturing",
     "Healthcare",
+    "Manufacturing",
     "Defense",
     "Education",
     "Government"
@@ -2439,6 +2439,7 @@
    "since": 2012,
    "targets": [
     "Military",
+    "Manufacturing",
     "Private sector",
     "Government"
    ],
@@ -3715,8 +3716,8 @@
    "since": 2017,
    "targets": [
     "Energy",
-    "Manufacturing",
     "Healthcare",
+    "Manufacturing",
     "Defense",
     "Technology",
     "Government"
@@ -4315,8 +4316,8 @@
     "Food and agriculture",
     "Pharmaceuticals",
     "Military",
-    "Manufacturing",
     "Healthcare",
+    "Manufacturing",
     "Defense",
     "Finance",
     "Government"
@@ -4614,8 +4615,8 @@
     "Transportation",
     "Civil society",
     "Military",
-    "Manufacturing",
     "Healthcare",
+    "Manufacturing",
     "Defense",
     "Finance",
     "Technology",
@@ -5722,8 +5723,8 @@
     "Civil society",
     "Energy",
     "Military",
-    "Manufacturing",
     "Healthcare",
+    "Manufacturing",
     "Defense",
     "Education",
     "Finance",
@@ -6147,8 +6148,8 @@
    "since": 2025,
    "targets": [
     "Transportation",
-    "Manufacturing",
     "Healthcare",
+    "Manufacturing",
     "Education",
     "Finance"
    ],
