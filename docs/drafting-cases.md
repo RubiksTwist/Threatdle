@@ -5,7 +5,7 @@ A case is one real hacking report turned into a short run of plain-English clues
 Data shapes and the game rules are in `docs/two-modes-design.md`. This file is the recipe for writing a case.
 
 ## Inputs
-- A reading packet per candidate report (`node tools/packets.mjs <b_days_all.json> <bodies.jsonl.gz> <out dir>`): the culprit and its pool facts, its aliases, the report, the OPTIC candidate quotes and the article body.
+- A reading packet per candidate report (`node tools/packets.mjs <b_days_all.json> <bodies.jsonl.gz> <out dir>`): the culprit and its pool facts, its aliases, the report, the OPTIC candidate quotes and the article body. A packet shows only the first 14,000 characters of a long body; quote only what it shows, or read the full body in the bodies file.
 - `data/source/attack-software.json`: ATT&CK software ids for `tools` facts.
 - `public/js/rules.mjs`: the fact vocabulary (`SECTORS`, `COUNTRY`, `TYPES`, `MOTIVES`, `KINDS`).
 
@@ -18,7 +18,7 @@ One JSON file per batch in `data/drafts/`, shaped `{ "cases": [Case, ...] }`:
     { "kind": "victim", "text": "Locked up the computers of hospitals and clinics in several countries.",
       "facts": { "targets": ["Healthcare"] },
       "source": { "quote": "the group encrypted systems at hospitals and medical clinics across Europe and North America" } },
-    { "kind": "tipoff", "text": "The researchers say the crew is in it for the money.", "facts": { "type": "crime", "motive": ["Financial Gain"] },
+    { "kind": "tipoff", "text": "The researchers say the crew is in it for the money.", "facts": { "type": "crime", "motive": "Financial Gain" },
       "source": { "quote": "a financially motivated ransomware operation" } },
     { "kind": "breakin", "text": "Got in through a stolen password for a remote access server with no second login step.", "facts": {},
       "source": { "quote": "initial access was gained using valid credentials against a VPN appliance that lacked multifactor authentication" } },
@@ -37,7 +37,7 @@ One JSON file per batch in `data/drafts/`, shaped `{ "cases": [Case, ...] }`:
 2. **Your own words.** Never reuse 6 or more words in a row from the quote. `tools/check-cases.mjs` rejects it.
 3. **No new facts.** The clue says only what its quote says. If the quote names a sector, the clue may name it; it may not add a country the quote does not give.
 4. **Never name the culprit** or any alias in the packet's alias list, in any clue. Avoid vendor-specific names that are aliases (Secret Blizzard is Turla).
-5. **`source.quote`** is the original sentence or phrase from the article body, copied exactly (no `[ACTOR]` redactions), at least 20 characters. Add `"note"` to `source` when the fact needs a reason the quote does not show.
+5. **`source.quote`** is the original sentence or phrase from the article body, copied exactly (no `[ACTOR]` redactions), at least 20 characters. Copy it character for character: articles often hold non-breaking spaces and curly quotes. Add `"note"` to `source` when the fact needs a reason the quote does not show. A clue may quote a different OPTIC article (a naming-family hint usually does): set `"articleId"` in `source` to that article's id.
 6. **`facts`** record what the clue asserts, in the vocabulary below. Only facts the quote supports. A clue with no checkable fact (a tradecraft detail) has `"facts": {}`.
 7. **`kind`**: `victim`, `breakin`, `tool`, `took` (what they stole or wanted), `hid` (how they stayed hidden), `tipoff` (attribution, motive, origin, a name).
 
@@ -76,4 +76,4 @@ One JSON file per batch in `data/drafts/`, shaped `{ "cases": [Case, ...] }`:
 - The Analyst ladder fails after honest fixes.
 
 ## Check
-`node tools/check-cases.mjs data/drafts/<batch>.json` must print `0 failing`. Then `node tools/export.mjs` rebuilds `data/cases.json` and `data/review.md`.
+`node tools/check-cases.mjs data/drafts/<batch>.json` must print `0 failing`, and `node tools/check-quotes.mjs <bodies.jsonl.gz>` must find every quote in its article. Then `node tools/export.mjs` rebuilds `data/cases.json` and `data/review.md`.
