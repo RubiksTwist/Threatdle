@@ -95,6 +95,9 @@ async function run(browser, vp) {
   check(`analyst ${tag} two rows, newest first`, (await a.page.textContent('.rows > li:first-child .fn')) === name(w2));
   check(`tracker ${tag} count never grows`, +(await a.page.textContent('.poss b')) <= live);
   check(`analyst ${tag} two misses declassify two more clues`, (await a.page.locator('.clue').count()) === 4);
+  { const old = a.page.locator('.clue .txtb').first(), clamp = () => old.locator('.txt').evaluate(t => getComputedStyle(t).webkitLineClamp);
+    const before = await clamp(); await old.click();
+    check(`analyst ${tag} an older clue opens in full when tapped`, before === '2' && (await old.getAttribute('aria-expanded')) === 'true' && (await clamp()) !== '2', before); }
   check(`analyst ${tag} rows have 5 cells`, (await a.page.locator('.rows > li:first-child .fc').count()) === 5);
   await shot(a.page, `analyst-mid-${tag}.png`); await axe(a.page, `analyst mid ${tag}`);
   await type(a.page, 'analyst', culprit.analyst);
@@ -102,7 +105,7 @@ async function run(browser, vp) {
   check(`analyst ${tag} solved stamp`, (await a.page.textContent('#endH')) === 'Solved');
   const share = await a.page.textContent('.shareE');
   check(`analyst ${tag} share text`, /^Threatdle #\d+ · SOC Analyst · 3 guesses · 🔥4\n/.test(share), share.split('\n')[0]);
-  check(`analyst ${tag} share grid`, share.split('\n').length === 4 && share.split('\n')[3] === '🟩🟩🟩🟩🟩');
+  check(`analyst ${tag} share grid and link`, share.split('\n').length === 5 && share.split('\n')[3] === '🟩🟩🟩🟩🟩' && share.split('\n')[4] === 'https://threatdle.com/');
   check(`analyst ${tag} streak line`, /Streak: 4 days as SOC Analyst/.test(await a.page.textContent('.streak')));
   check(`analyst ${tag} rank line`, /You're the [\d,]+(st|nd|rd|th) analyst/.test(await a.page.textContent('.crowdEnd')));
   check(`analyst ${tag} distribution highlights my bar`, (await a.page.locator('.dist li.me').count()) === 1 && (await a.page.textContent('.dist li.me span')) === '3');
@@ -157,6 +160,12 @@ async function run(browser, vp) {
       await h.page.click('#rosterClose');
       await h.page.fill('#guess', 'apt-29');
       check(`hunter ${tag} guess box finds APT29 from "apt-29"`, /APT29|Cozy Bear/.test(await h.page.textContent('#aclist li:first-child')));
+      await h.page.fill('#guess', 'APT1');
+      check(`hunter ${tag} an exact alias beats longer names (APT1 over APT16)`, /APT1(?!\d)/.test(await h.page.textContent('#aclist li:first-child')), await h.page.textContent('#aclist li:first-child'));
+      const rowsNow = await h.page.locator('.rows > li').count();
+      await h.page.fill('#guess', name(misses[0])); await h.page.press('#guess', 'Enter');
+      check(`hunter ${tag} retyping a guessed group says so and spends nothing`, (await h.page.getAttribute('#aclist li:first-child', 'aria-disabled')) === 'true' && /Guessed/.test(await h.page.textContent('#aclist li:first-child')) && (await h.page.locator('.rows > li').count()) === rowsNow);
+      await h.page.press('#guess', 'Escape');
       await h.page.press('#guess', 'Escape'); await h.page.fill('#guess', '');
       await shot(h.page, `hunter-mid-${tag}.png`); await axe(h.page, `hunter mid ${tag}`);
     }
@@ -165,7 +174,9 @@ async function run(browser, vp) {
   check(`hunter ${tag} cold stamp`, (await h.page.textContent('#endH')) === 'Case gone cold');
   check(`hunter ${tag} no stale "be the first" line after the end`, (await h.page.locator('.crowd').count()) === 0);
   const hs = await h.page.textContent('.shareE');
-  check(`hunter ${tag} cold share`, /^Threatdle #\d+ · Threat Hunter X\/6 · 🔥0\n/.test(hs) && hs.split('\n').length === 7, hs.split('\n')[0]);
+  check(`hunter ${tag} cold share has no 🔥0`, /^Threatdle #\d+ · Threat Hunter X\/6\n/.test(hs) && hs.split('\n').length === 8, hs.split('\n')[0]);
+  check(`hunter ${tag} meter says cold`, (await h.page.textContent('.meter b')) === 'Gone cold');
+  check(`hunter ${tag} cold bar is not win-green`, (await h.page.locator('.dist li.me.cold').count()) === 1);
   check(`hunter ${tag} reveals the culprit`, (await h.page.textContent('.endE .nm')) === name(culprit.hunter));
   check(`hunter ${tag} toggle says cold`, (await h.page.textContent('.mode[data-mode="hunter"] .done')) === 'Cold');
   check(`hunter ${tag} streak broken`, /Streak: 0 days/.test(await h.page.textContent('.streak')));
@@ -185,6 +196,7 @@ async function run(browser, vp) {
   check(`hunter ${tag} win share`, /^Threatdle #\d+ · Threat Hunter 3\/6 · 🔥2\n/.test(ws) && ws.split('\n')[3] === '🟩'.repeat(6), ws.split('\n')[0]);
   check(`hunter ${tag} better-than only at 50% or more`, !(await hw.page.locator('.better').count()) || +(await hw.page.textContent('.better b')).replace('%', '') >= 50);
   check(`hunter ${tag} distribution highlights my bar`, (await hw.page.textContent('.dist li.me span')) === '3');
+  check(`hunter ${tag} meter says solved, not "left"`, (await hw.page.textContent('.meter b')) === 'Solved in 3');
   check(`hunter ${tag} crowd line`, /You're the [\d,]+(st|nd|rd|th) hunter/.test(await hw.page.textContent('.crowdEnd')));
   await shot(hw.page, `hunter-win-${tag}.png`); await axe(hw.page, `hunter win ${tag}`);
   check(`hunter win ${tag} no page errors`, hw.errors.length === 0, hw.errors.join(' | '));
