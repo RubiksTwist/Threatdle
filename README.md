@@ -33,14 +33,23 @@ node tools/publish.mjs             # uploads cases + schedule to threatdle/two-m
 ## Deploying
 The site is a Cloudflare Worker named `threatdle`, configured in `wrangler.jsonc`. `worker/index.mjs` serves the API, `public/` is the static site, `public/_headers` sets the security headers, and finishes live in the D1 database `threatdle` (schema in `migrations/`). The answers are bundled into the Worker code at build time and are never a static asset.
 
-Builds run on our machines with `npm run deploy`. Never connect this repo to Workers Builds: Cloudflare's build service costs build minutes and would need the R2 credentials.
+GitHub Actions is the only deploy path (`.github/workflows/ci.yml`):
 
-1. Merge to `main` and check out `main` with no uncommitted changes. `npm run deploy` refuses anything else, and also refuses when `main` differs from `origin/main`.
-2. Export a Cloudflare API token that can edit Workers and D1 and read R2, and the account id:
+- Every pull request and every push to `main` runs `npm test`.
+- Every push to `main` then runs `node tools/build.mjs`, applies new D1 migrations, and runs `wrangler deploy`. Deploys never overlap. A newer push replaces a deploy that is still waiting to start.
 
-   ```sh
-   export CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=...
-   ```
+Never connect this repo to Workers Builds. Cloudflare's build service costs build minutes and would need the R2 credentials. There is no deploy command for your own machine.
 
-3. To pin this deploy to one bundle, export `GAME_RUNTIME_BUNDLE_SHA256` with the sha256 that `tools/publish.mjs` printed. Leave it unset to skip the pin.
-4. Run `npm run deploy`. It runs `npm run build` (bucket `threatdle-runtime`, or `R2_BUCKET`), applies new D1 migrations, then runs `wrangler deploy`.
+The deploy job needs these repository settings (**Settings > Secrets and variables > Actions**):
+
+- Secret `CLOUDFLARE_API_TOKEN`: a token that can edit Workers and D1 and read R2.
+- Variable `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account id.
+- Variable `GAME_RUNTIME_BUNDLE_SHA256` (optional): pins deploys to one bundle. A deploy fails unless the bundle in R2 has this sha256. Leave it unset to skip the pin.
+
+The deploy reads the bundle from bucket `threatdle-runtime` at the default object key. Publish with `R2_BUCKET=threatdle-runtime` and without `THREATDLE_BUNDLE_KEY`.
+
+To ship new answers:
+
+1. Run `node tools/publish.mjs`. It uploads the bundle and prints its sha256.
+2. If you pin deploys, set the variable: `gh variable set GAME_RUNTIME_BUNDLE_SHA256 --body <sha256>`.
+3. Merge any pull request to `main`, or re-run the deploy job of the latest `main` run: `gh run rerun <run id>`. The deploy fetches the bundle that is in R2 at that moment.

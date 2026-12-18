@@ -1,7 +1,8 @@
-// The build. Fetches the private bundle (tools/publish.mjs uploads it) from R2 through the Cloudflare API into
-// build/private.json, which wrangler bundles into the Worker code. Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID;
-// R2_BUCKET overrides the bucket. Fails closed: nothing deploys without the credentials, a bundle whose sha256 matches
-// GAME_RUNTIME_BUNDLE_SHA256 when that is set, and an approved schedule covering 60 days.
+// The build, run by the deploy job in .github/workflows/ci.yml. Fetches the private bundle (tools/publish.mjs uploads it)
+// from R2 through the Cloudflare API into build/private.json, which wrangler bundles into the Worker code. Needs
+// CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; R2_BUCKET overrides the bucket. Fails closed: nothing deploys without
+// the credentials, a bundle whose sha256 matches GAME_RUNTIME_BUNDLE_SHA256 when that is set, and an approved schedule
+// covering 60 days.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dayOf } from '../public/js/rules.mjs';
 import { MIN_RUNWAY } from './schedule.mjs';

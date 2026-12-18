@@ -1,10 +1,10 @@
 // Publishes the answers: packs the approved schedule and its cases into one private bundle and uploads it to Cloudflare R2.
-// The answers never go in git; the Netlify build (tools/build.mjs) fetches this bundle.
+// The answers never go in git; the build (tools/build.mjs) fetches this bundle.
 //   node tools/publish.mjs [--dry-run]
 // Reads data/schedule.json and data/cases.json, so run export and schedule first. Needs R2_ACCOUNT_ID, R2_BUCKET,
 // R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and optionally R2_REGION; THREATDLE_BUNDLE_KEY overrides the object key.
 // --dry-run prints what it would upload and needs none of them. Prints the bundle's sha256: set it as
-// GAME_RUNTIME_BUNDLE_SHA256 on Netlify to pin deploys to this exact bundle.
+// the GitHub Actions variable GAME_RUNTIME_BUNDLE_SHA256 to pin deploys to this exact bundle.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dayOf, isDay } from '../public/js/rules.mjs';
@@ -56,7 +56,7 @@ if (import.meta.main) {
       const { client, bucket } = r;
       const { PutObjectCommand } = await import('@aws-sdk/client-s3');
       await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: text, ContentType: 'application/json', Metadata: { sha256: sha256(text) } }));
-      console.log(`uploaded to r2://${bucket}/${key}. Set GAME_RUNTIME_BUNDLE_SHA256 on Netlify to the sha256 above, then deploy.`);
+      console.log(`uploaded to r2://${bucket}/${key}. To pin it, set the GitHub variable GAME_RUNTIME_BUNDLE_SHA256 to the sha256 above. The next deploy from main ships it.`);
     }
   } catch (e) {
     console.error(`publish failed: ${e.message}`);

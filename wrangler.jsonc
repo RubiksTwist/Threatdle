@@ -1,4 +1,4 @@
-// Deployed from our machines with `npm run deploy` (tools/deploy.mjs). Never connect this repo to Workers Builds.
+// Deployed only by the deploy job in .github/workflows/ci.yml on every push to main. Never connect this repo to Workers Builds.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "threatdle",
