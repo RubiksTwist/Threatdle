@@ -1,0 +1,11 @@
+// Deployed from our machines with `npm run deploy` (tools/deploy.mjs). Never connect this repo to Workers Builds.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "threatdle",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "threatdle", "database_id": "4d55bd47-8318-42ec-b8bb-3847c15076e0" }
+  ]
+}
