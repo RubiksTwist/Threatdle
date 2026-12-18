@@ -9,8 +9,14 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    // Every request reaches the Worker first so it can send www.threatdle.com to threatdle.com; other paths go to ASSETS.
+    "run_worker_first": true
   },
+  // threatdle.com's DNS records stay proxied; these routes send its traffic to this Worker instead of the old origin.
+  "routes": [
+    { "pattern": "threatdle.com/*", "zone_name": "threatdle.com" },
+    { "pattern": "www.threatdle.com/*", "zone_name": "threatdle.com" }
+  ],
   "d1_databases": [
     { "binding": "DB", "database_name": "threatdle", "database_id": "4d55bd47-8318-42ec-b8bb-3847c15076e0" }
   ]
