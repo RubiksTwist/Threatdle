@@ -1,6 +1,6 @@
 // The Cloudflare Worker: the game API on D1, and the static site from public/.
 // The answers come from build/private.json, which tools/build.mjs fetches from R2 and wrangler bundles into this code.
-// It is never a static asset. Every request reaches this Worker first: www goes to threatdle.com, /api/* is the game, the rest is public/.
+// It is never a static asset. Every request reaches this Worker first: www and http go to https://threatdle.com, /api/* is the game, the rest is public/.
 import pool from '../data/pool.json' with { type: 'json' };
 import bundle from '../build/private.json' with { type: 'json' };
 import { createGame } from '../netlify/lib/game.mjs';
@@ -23,8 +23,10 @@ async function guess(req, store) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), store = solves(env.DB);
-    if (url.hostname === 'www.threatdle.com') {
+    // Netlify sent www to the apex and http to https; the Worker keeps both. workers.dev is left alone for local dev.
+    if (url.hostname === 'www.threatdle.com' || (url.hostname === 'threatdle.com' && url.protocol === 'http:')) {
       url.hostname = 'threatdle.com';
+      url.protocol = 'https:';
       return Response.redirect(url.href, 301);
     }
     if (url.pathname === '/api/guess' && req.method === 'POST') return guess(req, store);
