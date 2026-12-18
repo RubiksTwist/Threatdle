@@ -19,6 +19,7 @@ Thumbs.db
 
 .netlify/
 .netlify-dev.*.log
+.wrangler/
 deno.lock
 
 node_modules/

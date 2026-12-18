@@ -13,12 +13,12 @@ The design contract is `docs/two-modes-design.md`.
 - `npm run export`: rebuilds `data/pool.json`, `public/pool.json`, `data/cases.json` and `data/review.md`.
 - `node tools/approve.mjs <case id> ...`, then `npm run export` and `npm run schedule`: approve reviewed cases and schedule them.
 - Local play on draft cases: `npm run schedule:drafts`, then `THREATDLE_DRAFTS=1 netlify dev --offline`, then `npm run e2e` for the Playwright run at 390 and 1440 with axe. Screenshots land in `tests/screenshots/`.
-- `npm run build` is the Netlify build. It fetches the answers from R2 and fails unless they verify and the approved schedule covers 60 days. `THREATDLE_DRAFTS` only works under `netlify dev`.
+- `npm run build` fetches the answers from R2 into `build/private.json` and fails unless they verify and the approved schedule covers 60 days. `THREATDLE_DRAFTS` only works under `netlify dev`.
 
 Writing new cases: `docs/drafting-cases.md`.
 
 ## The answers stay out of git
-This repo is public. Everything that ties a case or a day to its culprit is gitignored and lives only on the editors' disks and in Cloudflare R2: `data/cases.json`, `data/drafts/`, `data/review.md`, `data/schedule.json`, `data/schedule.drafts.json` and the e2e screenshots. `data/approved.json` (case ids and hashes) is committed.
+This repo is public. Everything that ties a case or a day to its culprit is gitignored and lives only on the editors' disks and in Cloudflare R2: `data/cases.json`, `data/drafts/`, `data/review.md`, `data/schedule.json`, `data/schedule.drafts.json`, the e2e screenshots and `build/private.json`, the copy the build fetches. `data/approved.json` (case ids and hashes) is committed.
 
 To publish, after approve, export and schedule:
 
@@ -28,4 +28,28 @@ node tools/publish.mjs --dry-run   # prints the bundle and its sha256, uploads n
 node tools/publish.mjs             # uploads cases + schedule to threatdle/two-modes/private.json
 ```
 
-Then set `GAME_RUNTIME_BUNDLE_SHA256` on Netlify to the printed sha256 (or delete it to skip the pin) and deploy. The Netlify build reads the same `R2_*` variables and optional `R2_REGION`. `THREATDLE_BUNDLE_KEY` overrides the object key in both. `GAME_RUNTIME_BUNDLE_KEY` is v1's key and is no longer read.
+`THREATDLE_BUNDLE_KEY` overrides the object key in both publish and build. `GAME_RUNTIME_BUNDLE_KEY` is v1's key and is no longer read.
+
+## Deploying
+The site is a Cloudflare Worker named `threatdle`, configured in `wrangler.jsonc`. `worker/index.mjs` serves the API, `public/` is the static site, `public/_headers` sets the security headers, and finishes live in the D1 database `threatdle` (schema in `migrations/`). The answers are bundled into the Worker code at build time and are never a static asset.
+
+GitHub Actions is the only deploy path (`.github/workflows/ci.yml`):
+
+- Every pull request and every push to `main` runs `npm test`.
+- Every push to `main` then runs `node tools/build.mjs`, applies new D1 migrations, and runs `wrangler deploy`. Deploys never overlap. A newer push replaces a deploy that is still waiting to start.
+
+Never connect this repo to Workers Builds. Cloudflare's build service costs build minutes and would need the R2 credentials. There is no deploy command for your own machine.
+
+The deploy job needs these repository settings (**Settings > Secrets and variables > Actions**):
+
+- Secret `CLOUDFLARE_API_TOKEN`: a token that can edit Workers and D1 and read R2.
+- Variable `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account id.
+- Variable `GAME_RUNTIME_BUNDLE_SHA256` (optional): pins deploys to one bundle. A deploy fails unless the bundle in R2 has this sha256. Leave it unset to skip the pin.
+
+The deploy reads the bundle from bucket `threatdle-runtime` at the default object key. Publish with `R2_BUCKET=threatdle-runtime` and without `THREATDLE_BUNDLE_KEY`.
+
+To ship new answers:
+
+1. Run `node tools/publish.mjs`. It uploads the bundle and prints its sha256.
+2. If you pin deploys, set the variable: `gh variable set GAME_RUNTIME_BUNDLE_SHA256 --body <sha256>`.
+3. Merge any pull request to `main`, or re-run the deploy job of the latest `main` run: `gh run rerun <run id>`. The deploy fetches the bundle that is in R2 at that moment.
