@@ -13,7 +13,7 @@ button,input{font:inherit}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 p,li,.howto .h1{text-wrap:pretty}
-main{max-width:760px;margin:0 auto;padding:10px 16px}
+main{max-width:760px;margin:0 auto;padding:10px 16px;min-height:100vh;min-height:100svh}
 .loading{color:var(--dimT);text-align:center;padding:40px 0}
 .about{max-width:760px;margin:28px auto 0;padding:14px 16px 0;border-top:1px solid var(--deskline);color:var(--dimT);font-size:13.5px;line-height:1.45}
 .about h2{margin:0 0 6px;font:400 15px "Special Elite",monospace;color:var(--paperT);letter-spacing:.04em}
