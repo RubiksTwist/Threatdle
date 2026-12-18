@@ -15,6 +15,9 @@ button,input{font:inherit}
 p,li,.howto .h1{text-wrap:pretty}
 main{max-width:760px;margin:0 auto;padding:10px 16px}
 .loading{color:var(--dimT);text-align:center;padding:40px 0}
+.about{max-width:760px;margin:28px auto 0;padding:14px 16px 0;border-top:1px solid var(--deskline);color:var(--dimT);font-size:13.5px;line-height:1.45}
+.about h2{margin:0 0 6px;font:400 15px "Special Elite",monospace;color:var(--paperT);letter-spacing:.04em}
+.about p{margin:0 0 8px}.about b{color:var(--paperT);font-weight:600}
 
 /* header */
 .top{background:#0d0c0a;border-bottom:1px solid var(--deskline);padding:8px 16px 10px}
