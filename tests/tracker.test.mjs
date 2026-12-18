@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { play, possible, shownClue, homeOf, fold } from '../public/js/rules.mjs';
 
 // Runs the tracker the way the page does: public pool facts only, and only what /api/guess returned.
 const read = p => JSON.parse(readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
-const server = read('data/pool.json').actors, cases = read('data/cases.json').cases;
+// The cases hold the answers, so they stay out of git: a fresh clone or CI skips the tests that need them.
+const server = read('data/pool.json').actors, cases = existsSync(new URL('../data/cases.json', import.meta.url)) ? read('data/cases.json').cases : null;
+const needsCases = { skip: !cases && 'needs the private data/cases.json (node tools/export.mjs)' };
 const serverById = Object.fromEntries(server.map(a => [a.id, a]));
 const pub = read('public/pool.json').actors, byId = Object.fromEntries(pub.map(a => [a.id, a]));
 function rng(seed) { let s = seed; return () => { s = (s * 1103515245 + 12345) % 2 ** 31; return s / 2 ** 31; }; }
@@ -14,7 +16,7 @@ test('shown clues never carry tool ids', () => {
   assert.deepEqual(shownClue({ kind: 'tool', text: 't', facts: { tools: ['S1'], home: 'RU' } }), { kind: 'tool', text: 't', facts: { home: 'RU' } });
 });
 
-test('on every drafted case the culprit is never ruled out, and the suspect list only shrinks', () => {
+test('on every drafted case the culprit is never ruled out, and the suspect list only shrinks', needsCases, () => {
   const R = rng(42);
   for (const kase of cases) {
     const cands = kase.mode === 'analyst' ? pub.filter(a => a.roster) : pub;
@@ -37,7 +39,7 @@ test('on every drafted case the culprit is never ruled out, and the suspect list
 });
 
 for (const mode of ['analyst', 'hunter']) {
-  test(`in ${mode} a row rules out the group guessed and the homes it disproves, and nothing else`, () => {
+  test(`in ${mode} a row rules out the group guessed and the homes it disproves, and nothing else`, needsCases, () => {
     const kase = cases.find(c => c.mode === mode);
     const list = mode === 'analyst' ? pub.filter(a => a.roster) : pub;
     const clues = play(mode, kase, [], serverById).clues;
@@ -52,7 +54,7 @@ for (const mode of ['analyst', 'hunter']) {
   });
 }
 
-test('reading the rows (the simulated ideal player) rules out a group whose own comparison would differ', () => {
+test('reading the rows (the simulated ideal player) rules out a group whose own comparison would differ', needsCases, () => {
   const kase = cases.find(c => c.mode === 'hunter');
   const before = possible('hunter', pub, play('hunter', kase, [], serverById).clues, [], byId).length;
   const wrong = pub.find(a => a.id !== kase.culprit && a.home && a.type && a.since);
