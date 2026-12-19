@@ -3,7 +3,7 @@
 // It is never a static asset. Every request reaches this Worker first: www and http go to https://threatdle.com, /api/* is the game, the rest is public/.
 import pool from '../data/pool.json' with { type: 'json' };
 import bundle from '../build/private.json' with { type: 'json' };
-import { createGame } from '../netlify/lib/game.mjs';
+import { createGame } from '../src/game.mjs';
 import { solves } from './solves.mjs';
 
 const game = createGame({ pool, cases: bundle.cases, schedule: bundle.schedule });

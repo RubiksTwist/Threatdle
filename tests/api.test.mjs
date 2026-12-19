@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame } from '../netlify/lib/game.mjs';
+import { createGame } from '../src/game.mjs';
 
 const A = (id, o = {}) => ({ id, name: id, nickname: null, aliases: [], home: 'RU', type: 'state', motive: ['Espionage'], since: 2010, targets: ['Government'], profile: 'p', roster: true, tools: ['S1'], ...o });
 const actors = [A('G1', { nickname: 'Fancy Bear' }), A('G2'), A('G3'), A('G4', { roster: false }), ...Array.from({ length: 8 }, (_, i) => A('X' + i, { roster: false }))];
