@@ -1,4 +1,4 @@
-// The D1 store meets the contract netlify/lib/game.mjs relies on. Runs on a local D1 built from migrations/ by wrangler.
+// The D1 store meets the contract src/game.mjs relies on. Runs on a local D1 built from migrations/ by wrangler.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

@@ -12,8 +12,8 @@ The design contract is `docs/two-modes-design.md`.
 - `npm run check`: checks every drafted case (shape, facts, leaks, copied vendor text, the SOC Analyst elimination ladder).
 - `npm run export`: rebuilds `data/pool.json`, `public/pool.json`, `data/cases.json` and `data/review.md`.
 - `node tools/approve.mjs <case id> ...`, then `npm run export` and `npm run schedule`: approve reviewed cases and schedule them.
-- Local play on draft cases: `npm run schedule:drafts`, then `THREATDLE_DRAFTS=1 netlify dev --offline`, then `npm run e2e` for the Playwright run at 390 and 1440 with axe. Screenshots land in `tests/screenshots/`.
-- `npm run build` fetches the answers from R2 into `build/private.json` and fails unless they verify and the approved schedule covers 60 days. `THREATDLE_DRAFTS` only works under `netlify dev`.
+- Local play on draft cases: `npm run schedule:drafts`, then `npm run dev:drafts` (writes the drafts to `build/private.json` and starts `wrangler dev` on port 8787), then `npm run e2e` for the Playwright run at 390 and 1440 with axe. Screenshots land in `tests/screenshots/`.
+- `npm run build` fetches the answers from R2 into `build/private.json` and fails unless they verify and the approved schedule covers 60 days. It also replaces a drafts bundle left by `npm run dev:drafts`.
 
 Writing new cases: `docs/drafting-cases.md`.
 

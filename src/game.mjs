@@ -1,8 +1,8 @@
-// The game API without Netlify: checks requests, plays the guess list, records finishes and derives the crowd stats.
-// The function files only adapt HTTP and Netlify Blobs to this.
+// The game API: checks requests, plays the guess list, records finishes and derives the crowd stats.
+// worker/index.mjs adapts HTTP to this, and worker/solves.mjs is the store on D1.
 //   store = { list(prefix) -> Promise<string[]>, set(key, value) -> Promise }
 // A finish is one key, never rewritten: `${mode}/${day}/${playerId}.${status}.${tries}.${ms}`. A player's first finish counts.
-import { MODES, isMode, isDay, dayOf, msUntilNext, addDays, daysBetween, play, guessError, fold, displayName } from '../../public/js/rules.mjs';
+import { MODES, isMode, isDay, dayOf, msUntilNext, addDays, daysBetween, play, guessError, fold, displayName } from '../public/js/rules.mjs';
 
 const PLAYER = /^[A-Za-z0-9_-]{8,64}$/;
 const reply = (status, body) => ({ status, body });

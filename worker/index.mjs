@@ -3,7 +3,7 @@
 // It is never a static asset. Every request reaches this Worker first: www and http go to https://threatdle.com, /api/* is the game, the rest is public/.
 import pool from '../data/pool.json' with { type: 'json' };
 import bundle from '../build/private.json' with { type: 'json' };
-import { createGame } from '../netlify/lib/game.mjs';
+import { createGame } from '../src/game.mjs';
 import { solves } from './solves.mjs';
 
 const game = createGame({ pool, cases: bundle.cases, schedule: bundle.schedule });
@@ -23,7 +23,7 @@ async function guess(req, store) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), store = solves(env.DB);
-    // Netlify sent www to the apex and http to https; the Worker keeps both. workers.dev is left alone for local dev.
+    // www and http go to https://threatdle.com. workers.dev and wrangler dev (npm run dev:drafts) are left alone.
     if (url.hostname === 'www.threatdle.com' || (url.hostname === 'threatdle.com' && url.protocol === 'http:')) {
       url.hostname = 'threatdle.com';
       url.protocol = 'https:';

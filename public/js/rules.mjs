@@ -1,4 +1,4 @@
-// Threatdle rules core. Pure functions shared by the Netlify functions, the build tools and the browser.
+// Threatdle rules core. Pure functions shared by the Worker, the build tools and the browser.
 //
 // Actor  = { id, name, nickname, aliases, home, type, motive, since, targets, victims, profile, roster, tools? }
 //          home: ISO-3166 alpha-2 or null; type: 'state' | 'crime' | 'activist' | null; tools: ATT&CK software ids (server only)

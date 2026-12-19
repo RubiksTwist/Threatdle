@@ -47,18 +47,18 @@ Source of truth for rules and evidence: `D:\Threatdle-prototypes\gameloop\SPEC.m
 - Each clue's `facts` say what it asserts (`targets`, `home`, `type`, `motive`, `tools`, `name`). They drive the ladder check and the fold: a row folds the facts of the clues shown when it was made into the culprit's profile. (Changed from a case-level `fold`, which could not tell which facts were shown yet.)
 - `reviewed` is derived: `data/approved.json` maps a case id to a hash of the exact case a human approved (`node tools/approve.mjs <id>`). Editing an approved case un-approves it.
 
-`data/schedule.json` is private and maps a day to a case per mode. `tools/schedule.mjs` generates it from **reviewed** cases only: no culprit repeats within 14 days per mode, and it runs at least 365 days ahead. The Netlify build fetches both from R2 and fails when the runway is under 60 days.
+`data/schedule.json` is private and maps a day to a case per mode. `tools/schedule.mjs` generates it from **reviewed** cases only: no culprit repeats within 14 days per mode, and it runs at least 365 days ahead. The deploy job's build (`tools/build.mjs`) fetches both from R2 and fails when the runway is under 60 days.
 
-## API (Netlify Functions, stateless about a player's game)
+## API (the Worker, `worker/index.mjs` over `src/game.mjs`, stateless about a player's game)
 - `GET /api/today?mode=analyst|hunter` returns `{ day, caseNumber, mode, msUntilNext, clues, clueCount, solvedCount, yesterday: { name, nickname } | null }`. `clues` holds the opening clues: two in SOC Analyst, one in Threat Hunter (`MODES[mode].open`). The client loads the pool from the static trimmed `pool.json`.
 - `POST /api/guess` takes `{ mode, day, guesses: [actorId...], playerId }`. It recomputes everything from the guess list and returns `{ rows, clues, status: "playing" | "solved" | "cold", result? }`. `result` = `{ culprit, story, report, tries, rank, solvedCount, betterThan, distribution }`.
 - A day other than today returns 409 with today's day. Future days are never served. Unknown ids, duplicates, a malformed body, or more guesses than the mode allows return 400.
-- Solve records live in Netlify Blobs, one record per (mode, day, player) with no read-modify-write. Count, rank, percentile and distribution are derived by listing.
+- Solve records live in D1 (`worker/solves.mjs`), one record per (mode, day, player) with no read-modify-write. Count, rank, percentile and distribution are derived by listing.
 
 ## Build steps (each ends in a check)
 1. Remove v1: the Python pipeline, the 5-button client and the old functions. Tests: none left.
-2. Shared rules core `public/js/rules.mjs`: compare, buckets, fold, calendar, share text. Unit tests. It sits under `public/` so the browser imports the same file the functions bundle; the rules hold no answers.
+2. Shared rules core `public/js/rules.mjs`: compare, buckets, fold, calendar, share text. Unit tests. It sits under `public/` so the browser imports the same file the Worker bundles; the rules hold no answers.
 3. Export: OPTIC → pool.json and draft cases.json, plus `review.md` for a human. Check: counts, roster size, and the fit-by-clue-4 report.
-4. Functions plus Blobs solve records. API tests.
+4. The API plus solve records. API tests.
 5. Client ported from the prototype (both modes, end screen, share, stats). Playwright end-to-end at 390 and 1440, axe 0 violations.
 6. Schedule with a runway check. Nothing deploys without the owner's OK.

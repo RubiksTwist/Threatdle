@@ -17,8 +17,6 @@ data/snapshots/
 Thumbs.db
 .DS_Store
 
-.netlify/
-.netlify-dev.*.log
 .wrangler/
 deno.lock
 
@@ -26,7 +24,7 @@ node_modules/
 test-results/
 
 # Answers: every file that ties a case or a day to its culprit. They live on the editors' disks and in R2
-# (tools/publish.mjs), never in this public repo. build/ holds the bundle the Netlify build fetches.
+# (tools/publish.mjs), never in this public repo. build/ holds the bundle tools/build.mjs fetches.
 data/cases.json
 data/drafts/
 data/review.md

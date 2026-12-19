@@ -1,4 +1,4 @@
-// The game's store (netlify/lib/game.mjs) on D1. A finish is a key and nothing else, so set ignores the value.
+// The game's store (src/game.mjs) on D1. A finish is a key and nothing else, so set ignores the value.
 // list(prefix) is a range scan on the primary key: every key that starts with prefix sorts in [prefix, prefix with its
 // last character incremented). Keys are ASCII and SQLite compares TEXT bytewise, so the bound is exact.
 // set is INSERT OR IGNORE: a finish is never rewritten, and a retry is harmless.

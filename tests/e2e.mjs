@@ -1,12 +1,12 @@
-// End to end on netlify dev: both modes at 390x844 and 1440x900, with axe on every state.
-// Run: THREATDLE_DRAFTS=1 netlify dev --offline   then   node tests/e2e.mjs   (BASE=http://localhost:8888)
+// End to end on wrangler dev: both modes at 390x844 and 1440x900, with axe on every state.
+// Run: npm run dev:drafts   then   npm run e2e   (BASE=http://localhost:8787)
 // It reads today's answers from the draft schedule, as a test may; the page never sees them.
 import { chromium } from 'playwright';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dayOf, addDays, daysBetween } from '../public/js/rules.mjs';
 
-const BASE = process.env.BASE || 'http://localhost:8888';
+const BASE = process.env.BASE || 'http://localhost:8787';
 const SHOTS = new URL('./screenshots/', import.meta.url);
 mkdirSync(SHOTS, { recursive: true });
 const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
