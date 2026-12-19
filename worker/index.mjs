@@ -23,7 +23,7 @@ async function guess(req, store) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), store = solves(env.DB);
-    // Netlify sent www to the apex and http to https; the Worker keeps both. workers.dev is left alone for local dev.
+    // www and http go to https://threatdle.com. workers.dev and wrangler dev (npm run dev:drafts) are left alone.
     if (url.hostname === 'www.threatdle.com' || (url.hostname === 'threatdle.com' && url.protocol === 'http:')) {
       url.hostname = 'threatdle.com';
       url.protocol = 'https:';
