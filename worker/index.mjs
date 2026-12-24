@@ -5,6 +5,7 @@ import pool from '../data/pool.json' with { type: 'json' };
 import bundle from '../build/private.json' with { type: 'json' };
 import { createGame } from '../src/game.mjs';
 import { solves } from './solves.mjs';
+import { asset } from './assets.mjs';
 
 const game = createGame({ pool, cases: bundle.cases, schedule: bundle.schedule });
 
@@ -32,6 +33,6 @@ export default {
     if (url.pathname === '/api/guess' && req.method === 'POST') return guess(req, store);
     if (url.pathname === '/api/today' && req.method === 'GET') return json(await game.today(url.searchParams.get('mode'), Date.now(), store));
     if (url.pathname.startsWith('/api/')) return json({ status: 404, body: { error: 'not found' } });
-    return env.ASSETS.fetch(req);
+    return asset(req, env.ASSETS);
   },
 };
