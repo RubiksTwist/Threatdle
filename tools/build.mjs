@@ -2,11 +2,14 @@
 // from R2 through the Cloudflare API into build/private.json, which wrangler bundles into the Worker code. Needs
 // CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; R2_BUCKET overrides the bucket. Fails closed: nothing deploys without
 // the credentials, a bundle whose sha256 matches GAME_RUNTIME_BUNDLE_SHA256 when that is set, and an approved schedule
-// covering 60 days.
+// with a case for today. A runway under MIN_RUNWAY only warns, so code fixes still ship while the cases run low.
+//   node tools/build.mjs [--alert]   --alert also fails when the runway is under ALERT_RUNWAY days (the weekly check, runway.yml)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dayOf } from '../public/js/rules.mjs';
-import { MIN_RUNWAY } from './schedule.mjs';
+import { MIN_RUNWAY, ALERT_RUNWAY } from './schedule.mjs';
 import { bundleKey, checkBundle, sha256 } from './publish.mjs';
+
+const min = process.argv.includes('--alert') ? ALERT_RUNWAY : 1;  // 1: there is a case for today
 
 try {
   const missing = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'].filter(k => !process.env[k]);
@@ -19,10 +22,11 @@ try {
   const text = await res.text();
   const want = process.env.GAME_RUNTIME_BUNDLE_SHA256?.trim().toLowerCase(), got = sha256(text);
   if (want && got !== want) throw new Error(`r2://${bucket}/${key} has sha256 ${got}, GAME_RUNTIME_BUNDLE_SHA256 is ${want}`);
-  const today = dayOf(), n = checkBundle(JSON.parse(text), today);
+  const today = dayOf(), n = checkBundle(JSON.parse(text), today, min);
   mkdirSync(new URL('../build/', import.meta.url), { recursive: true });
   writeFileSync(new URL('../build/private.json', import.meta.url), text);
-  console.log(`fetched r2://${bucket}/${key} (sha256 ${got}${want ? ', pinned' : ''}); runway from ${today}: ${n} days (minimum ${MIN_RUNWAY})`);
+  console.log(`fetched r2://${bucket}/${key} (sha256 ${got}${want ? ', pinned' : ''}); runway from ${today}: ${n} days`);
+  if (n < MIN_RUNWAY) console.log(`::warning::schedule runway is ${n} days, under ${MIN_RUNWAY}: approve and publish more cases before it runs out in ${n} days`);
 } catch (e) {
   console.error(`build failed: ${e.message}`);
   process.exit(1);
