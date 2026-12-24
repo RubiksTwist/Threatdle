@@ -8,7 +8,8 @@ import { createHash } from 'node:crypto';
 import { addDays, daysBetween, dayOf, isDay } from '../public/js/rules.mjs';
 import { buildPool, buildCases } from './export.mjs';
 
-export const GAP = 14, MIN_RUNWAY = 60;
+// MIN_RUNWAY gates publishing a schedule; ALERT_RUNWAY is when the weekly runway check (runway.yml) goes red.
+export const GAP = 14, MIN_RUNWAY = 60, ALERT_RUNWAY = 75;
 const MODES = ['analyst', 'hunter'];
 
 // schedule = { start: day, days: [{ analyst: caseId, hunter: caseId } | null] }   day i = start + i

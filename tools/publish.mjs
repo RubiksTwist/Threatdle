@@ -14,8 +14,8 @@ import { runway, MIN_RUNWAY } from './schedule.mjs';
 export const bundleKey = () => process.env.THREATDLE_BUNDLE_KEY || 'threatdle/two-modes/private.json';
 export const sha256 = text => createHash('sha256').update(text, 'utf8').digest('hex');
 
-// Throws unless every scheduled case is in the bundle and approved, and the schedule covers MIN_RUNWAY days from today.
-export function checkBundle(bundle, today) {
+// Throws unless every scheduled case is in the bundle and approved, and the schedule covers `min` days from today.
+export function checkBundle(bundle, today, min = MIN_RUNWAY) {
   const { cases, schedule } = bundle ?? {};
   if (!Array.isArray(cases) || !isDay(schedule?.start) || !Array.isArray(schedule.days)) throw new Error('bundle must be { cases: [...], schedule: { start, days } }');
   const byCase = new Map(cases.map(c => [c.id, c]));
@@ -24,7 +24,7 @@ export function checkBundle(bundle, today) {
     if (byCase.get(id).reviewed !== true) throw new Error(`scheduled case ${id} is not approved`);
   }
   const n = runway(schedule, today);
-  if (n < MIN_RUNWAY) throw new Error(`schedule runway from ${today} is ${n} days, minimum ${MIN_RUNWAY}`);
+  if (n < min) throw new Error(`schedule runway from ${today} is ${n} days, minimum ${min}`);
   return n;
 }
 
