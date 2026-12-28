@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { daysBetween, dayOf, isDay } from '../public/js/rules.mjs';
 import { buildPool, buildCases } from './export.mjs';
 
-// MIN_RUNWAY gates publishing a schedule; ALERT_RUNWAY is when the weekly runway check (runway.yml) goes red. Both count fresh days.
+// Below MIN_RUNWAY days of fresh cases the tools warn; below ALERT_RUNWAY the weekly runway check (runway.yml) goes red.
 export const GAP = 14, MIN_RUNWAY = 60, ALERT_RUNWAY = 75, HORIZON = 365;
 
 // schedule = { start: day, days: [{ analyst: caseId, hunter: caseId } | null] }   day i = start + i
@@ -24,7 +24,6 @@ export function extend(schedule, cases, today) {
   let keep = old.findIndex((d, i) => i >= frozen && (!(d && ok.has(d.analyst) && ok.has(d.hunter)) || isRepeat(old, i)));
   if (keep < 0) keep = old.length;
   const days = old.slice(0, keep);
-  while (old.length && days.length < frozen - 1) days.push(null);  // a lapsed schedule restarts today; the missed days stay empty
   const culprit = id => byCase[id]?.culprit;
   const order = id => createHash('sha256').update(id).digest('hex');
   const sorted = [...cases].sort((a, b) => order(a.id).localeCompare(order(b.id)));
@@ -32,7 +31,9 @@ export function extend(schedule, cases, today) {
   // The cases a mode may play next, best first: fresh ones, then the one played longest ago.
   const options = m => {
     const recent = new Set(days.slice(-GAP).map(d => d && culprit(d[m])));
-    const mine = sorted.filter(c => c.mode === m), left = {};
+    // Days between the end of an old schedule and today were played as repeats (tools/build.mjs), so no fresh case goes there.
+    const lapsed = old.length && days.length < frozen;
+    const mine = sorted.filter(c => c.mode === m && (last.has(c.id) || !lapsed)), left = {};
     for (const c of mine) if (!last.has(c.id)) left[c.culprit] = (left[c.culprit] || 0) + 1;
     // Among fresh cases prefer the culprit with the most left, so a busy group does not strand its cases at the end.
     return mine.filter(c => !recent.has(c.culprit))
@@ -68,6 +69,5 @@ if (import.meta.main) {
   writeFileSync(new URL(file.href + '.tmp'), JSON.stringify(next, null, 1) + '\n');
   renameSync(new URL(file.href + '.tmp'), file);
   const n = runway(next, today);
-  console.log(`${drafts ? 'draft ' : ''}schedule: ${next.days.length} days from ${next.start}, ${n} days of fresh cases from ${today} (minimum ${MIN_RUNWAY})`);
-  if (!drafts && n < MIN_RUNWAY) process.exitCode = 1;
+  console.log(`${drafts ? 'draft ' : ''}schedule: ${next.days.length} days from ${next.start}, ${n} days of fresh cases from ${today}${n < MIN_RUNWAY ? `, under ${MIN_RUNWAY}: approve more` : ''}`);
 }

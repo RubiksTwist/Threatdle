@@ -82,14 +82,15 @@ test('rerunning changes nothing; served days stay put when a case loses approval
   assert.ok(!u.days.some(d => d.hunter === futureGone));
 });
 
-test('runway counts days from today and a lapsed schedule restarts today', () => {
+test('runway counts days from today, and a lapsed schedule gets repeats up to today, then fresh cases', () => {
   const s = { start: today, days: extend(null, cases, today).days.slice(0, 5) };
   assert.equal(runway(s, today), 5);
   assert.equal(runway(s, addDays(today, 9)), 0);
-  const restarted = extend(s, cases, addDays(today, 9));
-  assert.equal(restarted.days[7], null, 'missed days stay empty');
-  assert.ok(restarted.days[8] === null && restarted.days[9]);
-  assert.ok(runway(restarted, addDays(today, 9)) > 0);
+  // 20 cases per mode played out, 10 days of repeats went by, then 16 new cases per mode arrive.
+  const over = { start: today, days: extend(null, small, today).days.slice(0, 20) }, now = addDays(today, 29);
+  const live = extend(over, small, addDays(today, 3)), resumed = extend(over, added, now);
+  assert.deepEqual(resumed.days.slice(0, 30), live.days.slice(0, 30), 'the days that went by are the repeats players got');
+  assert.equal(runway(resumed, addDays(now, 1)), 16, 'every new case plays after today');
 });
 
 test('runway counts the days until the first repeat in either mode, also after repeats were played', () => {
