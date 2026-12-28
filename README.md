@@ -49,7 +49,7 @@ The deploy job needs these repository settings (**Settings > Secrets and variabl
 
 The deploy reads the bundle from bucket `threatdle-runtime` at the default object key. Publish with `R2_BUCKET=threatdle-runtime` and without `THREATDLE_BUNDLE_KEY`.
 
-To ship new answers:
+To ship new answers (while cases repeat, do `npm run schedule` and all three steps on the same New York day, because a later deploy would swap days that already played):
 
 1. Run `node tools/publish.mjs`. It uploads the bundle and prints its sha256.
 2. If you pin deploys, set the variable: `gh variable set GAME_RUNTIME_BUNDLE_SHA256 --body <sha256>`.

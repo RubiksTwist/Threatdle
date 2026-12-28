@@ -29,7 +29,7 @@ export function checkBundle(bundle, today, min = 0) {
 }
 // What a deploy ships: the published bundle with its schedule filled with repeats, so the game goes on when nothing new is published.
 export function deployBundle(bundle, today) {
-  const schedule = extend(bundle.schedule, bundle.cases, today);
+  const schedule = extend(bundle.schedule, bundle.cases.filter(c => c.reviewed === true), today);
   if (!schedule.days[daysBetween(schedule.start, today)]) throw new Error(`no case is scheduled for ${today}`);
   return { ...bundle, schedule };
 }

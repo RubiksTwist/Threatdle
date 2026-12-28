@@ -40,6 +40,13 @@ test('a deploy fails when today has no case', () => {
   assert.throws(() => deployBundle({ ...b, cases: b.cases.slice(0, 4), schedule: { start: today, days: [] } }, addDays(today, 3)), /no case is scheduled/);
 });
 
+test('a deploy never repeats its way into an unapproved case', () => {
+  const b = bundle(5), extra = { id: 'aX', mode: 'analyst', culprit: 'GX' };
+  const plays = c => deployBundle({ ...b, cases: [...b.cases, c] }, today).schedule.days.some(d => d.analyst === 'aX');
+  assert.ok(plays({ ...extra, reviewed: true }));
+  assert.ok(!plays({ ...extra, reviewed: false }));
+});
+
 test('an unapproved scheduled case fails at any runway', () => {
   const b = bundle(5);
   b.cases[0].reviewed = false;
