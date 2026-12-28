@@ -1,5 +1,5 @@
 {
- "version": "ad784de9e2",
+ "version": "5a0c60935f",
  "actors": [
   {
    "id": "G0001",
@@ -255,12 +255,12 @@
    "since": 2004,
    "targets": [
     "Hospitality",
-    "Media",
+    "Individuals",
     "NGOs",
     "Transportation",
     "Civil society",
-    "Individuals",
     "Energy",
+    "Media",
     "Military",
     "Telecommunications",
     "Education",
@@ -528,6 +528,7 @@
    ],
    "since": null,
    "targets": [
+    "Private sector",
     "Government"
    ],
    "victims": [],
@@ -580,9 +581,9 @@
    ],
    "since": 2008,
    "targets": [
-    "Media",
     "NGOs",
     "Civil society",
+    "Media",
     "Education",
     "Technology",
     "Government"
@@ -800,16 +801,16 @@
    "targets": [
     "Pharmaceuticals",
     "Legal",
-    "Media",
     "NGOs",
     "Civil society",
     "Energy",
-    "Military",
+    "Media",
     "Healthcare",
+    "Military",
     "Defense",
     "Education",
-    "Finance",
     "Technology",
+    "Finance",
     "Government"
    ],
    "victims": [],
@@ -1208,8 +1209,8 @@
     "Healthcare",
     "Telecommunications",
     "Defense",
-    "Finance",
     "Technology",
+    "Finance",
     "Government"
    ],
    "victims": [
@@ -1296,8 +1297,8 @@
    "since": 2009,
    "targets": [
     "Food and agriculture",
-    "Media",
     "Energy",
+    "Media",
     "Private sector",
     "Government"
    ],
@@ -1699,11 +1700,11 @@
    "targets": [
     "Retail",
     "Hospitality",
-    "Media",
     "Transportation",
+    "Media",
     "Healthcare",
-    "Finance",
-    "Technology"
+    "Technology",
+    "Finance"
    ],
    "victims": [
     "US"
@@ -2100,11 +2101,11 @@
    ],
    "since": 2014,
    "targets": [
-    "Media",
+    "Individuals",
     "NGOs",
     "Transportation",
     "Civil society",
-    "Individuals",
+    "Media",
     "Healthcare",
     "Manufacturing",
     "Defense",
@@ -2200,7 +2201,8 @@
    "targets": [
     "Retail",
     "Hospitality",
-    "Technology"
+    "Technology",
+    "Finance"
    ],
    "victims": [],
    "profile": "Cybercrime gang",
@@ -2216,7 +2218,8 @@
     "S0359",
     "S0481",
     "S1081",
-    "S1085"
+    "S1085",
+    "S1068"
    ]
   },
   {
@@ -2438,9 +2441,11 @@
    ],
    "since": 2012,
    "targets": [
+    "Media",
     "Military",
     "Manufacturing",
     "Private sector",
+    "Finance",
     "Government"
    ],
    "victims": [
@@ -2822,7 +2827,8 @@
     "S0387",
     "S0388",
     "S0452",
-    "S0596"
+    "S0596",
+    "S0020"
    ]
   },
   {
@@ -2846,8 +2852,8 @@
    "since": 2014,
    "targets": [
     "Individuals",
-    "Finance",
-    "Technology"
+    "Technology",
+    "Finance"
    ],
    "victims": [
     "US",
@@ -3199,8 +3205,8 @@
    ],
    "since": 2012,
    "targets": [
-    "NGOs",
     "Individuals",
+    "NGOs",
     "Energy",
     "Healthcare",
     "Education",
@@ -3444,6 +3450,7 @@
    "since": 2014,
    "targets": [
     "Private sector",
+    "Telecommunications",
     "Government"
    ],
    "victims": [],
@@ -3756,8 +3763,8 @@
    "since": 2014,
    "targets": [
     "Healthcare",
-    "Finance",
-    "Technology"
+    "Technology",
+    "Finance"
    ],
    "victims": [
     "US",
@@ -3790,7 +3797,9 @@
    "type": null,
    "motive": [],
    "since": 2018,
-   "targets": [],
+   "targets": [
+    "Finance"
+   ],
    "victims": [],
    "profile": "Hackers",
    "roster": false,
@@ -4137,8 +4146,10 @@
    "since": 2009,
    "targets": [
     "Military",
+    "Manufacturing",
     "Private sector",
     "Defense",
+    "Finance",
     "Government"
    ],
    "victims": [
@@ -4315,8 +4326,8 @@
    "targets": [
     "Food and agriculture",
     "Pharmaceuticals",
-    "Military",
     "Healthcare",
+    "Military",
     "Manufacturing",
     "Defense",
     "Finance",
@@ -4397,7 +4408,11 @@
    "type": null,
    "motive": [],
    "since": 2013,
-   "targets": [],
+   "targets": [
+    "Military",
+    "Defense",
+    "Government"
+   ],
    "victims": [],
    "profile": "Hackers",
    "roster": false,
@@ -4614,12 +4629,12 @@
     "NGOs",
     "Transportation",
     "Civil society",
-    "Military",
     "Healthcare",
+    "Military",
     "Manufacturing",
     "Defense",
-    "Finance",
     "Technology",
+    "Finance",
     "Government"
    ],
    "victims": [
@@ -4656,8 +4671,8 @@
    ],
    "since": 2019,
    "targets": [
-    "Media",
     "NGOs",
+    "Media",
     "Telecommunications",
     "Education",
     "Government"
@@ -4808,17 +4823,17 @@
    "targets": [
     "Pharmaceuticals",
     "Legal",
-    "Media",
     "NGOs",
     "Transportation",
     "Civil society",
     "Energy",
-    "Military",
+    "Media",
     "Healthcare",
+    "Military",
     "Telecommunications",
     "Defense",
-    "Finance",
     "Technology",
+    "Finance",
     "Government"
    ],
    "victims": [
@@ -4899,11 +4914,11 @@
    "targets": [
     "Retail",
     "Hospitality",
-    "Transportation",
     "Individuals",
+    "Transportation",
     "Telecommunications",
-    "Finance",
     "Technology",
+    "Finance",
     "Government"
    ],
    "victims": [
@@ -5020,7 +5035,9 @@
    "type": null,
    "motive": [],
    "since": 2017,
-   "targets": [],
+   "targets": [
+    "Transportation"
+   ],
    "victims": [],
    "profile": "Hackers",
    "roster": false,
@@ -5283,18 +5300,18 @@
    "since": 2014,
    "targets": [
     "Legal",
-    "Media",
+    "Individuals",
     "NGOs",
     "Transportation",
     "Civil society",
-    "Individuals",
     "Energy",
+    "Media",
     "Military",
     "Telecommunications",
     "Defense",
     "Education",
-    "Finance",
     "Technology",
+    "Finance",
     "Government"
    ],
    "victims": [],
@@ -5391,7 +5408,8 @@
    "since": 2023,
    "targets": [
     "Critical infrastructure",
-    "Healthcare"
+    "Healthcare",
+    "Education"
    ],
    "victims": [
     "GB"
@@ -5458,7 +5476,9 @@
    ],
    "since": 2012,
    "targets": [
+    "Religious organization",
     "Individuals",
+    "Civil society",
     "Education",
     "Government"
    ],
@@ -5490,7 +5510,10 @@
    "type": null,
    "motive": [],
    "since": 2020,
-   "targets": [],
+   "targets": [
+    "Military",
+    "Government"
+   ],
    "victims": [],
    "profile": "Russian hackers",
    "roster": false,
@@ -5591,7 +5614,9 @@
    "type": null,
    "motive": [],
    "since": 2022,
-   "targets": [],
+   "targets": [
+    "Telecommunications"
+   ],
    "victims": [],
    "profile": "Hackers",
    "roster": false,
@@ -5718,12 +5743,12 @@
    "targets": [
     "Pharmaceuticals",
     "Legal",
-    "Media",
     "NGOs",
     "Civil society",
     "Energy",
-    "Military",
+    "Media",
     "Healthcare",
+    "Military",
     "Manufacturing",
     "Defense",
     "Education",
@@ -5947,8 +5972,8 @@
    "since": 2023,
    "targets": [
     "Individuals",
-    "Finance",
-    "Technology"
+    "Technology",
+    "Finance"
    ],
    "victims": [
     "IN",
@@ -6006,7 +6031,11 @@
    "type": null,
    "motive": [],
    "since": 2019,
-   "targets": [],
+   "targets": [
+    "NGOs",
+    "Media",
+    "Defense"
+   ],
    "victims": [],
    "profile": "Hackers",
    "roster": false,
