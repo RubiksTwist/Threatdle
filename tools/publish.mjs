@@ -7,14 +7,14 @@
 // the GitHub Actions variable GAME_RUNTIME_BUNDLE_SHA256 to pin deploys to this exact bundle.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { dayOf, isDay } from '../public/js/rules.mjs';
+import { dayOf, daysBetween, isDay } from '../public/js/rules.mjs';
 import { runway, MIN_RUNWAY } from './schedule.mjs';
 
 // bundle = { cases: [Case], schedule: { start: day, days: [{ analyst: caseId, hunter: caseId } | null] } }
 export const bundleKey = () => process.env.THREATDLE_BUNDLE_KEY || 'threatdle/two-modes/private.json';
 export const sha256 = text => createHash('sha256').update(text, 'utf8').digest('hex');
 
-// Throws unless every scheduled case is in the bundle and approved, and the schedule covers `min` days from today.
+// Throws unless every scheduled case is in the bundle and approved, today has a case, and fresh cases last `min` days from today.
 export function checkBundle(bundle, today, min = MIN_RUNWAY) {
   const { cases, schedule } = bundle ?? {};
   if (!Array.isArray(cases) || !isDay(schedule?.start) || !Array.isArray(schedule.days)) throw new Error('bundle must be { cases: [...], schedule: { start, days } }');
@@ -23,8 +23,9 @@ export function checkBundle(bundle, today, min = MIN_RUNWAY) {
     if (!byCase.has(id)) throw new Error(`scheduled case ${id} is missing from the bundle`);
     if (byCase.get(id).reviewed !== true) throw new Error(`scheduled case ${id} is not approved`);
   }
+  if (!schedule.days[daysBetween(schedule.start, today)]) throw new Error(`no case is scheduled for ${today}`);
   const n = runway(schedule, today);
-  if (n < min) throw new Error(`schedule runway from ${today} is ${n} days, minimum ${min}`);
+  if (n < min) throw new Error(`runway from ${today} is ${n} days of fresh cases, minimum ${min}`);
   return n;
 }
 
@@ -50,7 +51,7 @@ if (import.meta.main) {
     const text = JSON.stringify(bundle), today = dayOf(), key = bundleKey();
     console.log(`bundle: ${bundle.cases.length} cases, ${schedule.days.length} days from ${schedule.start}, ${Buffer.byteLength(text)} bytes`);
     console.log(`key: ${key}\nsha256: ${sha256(text)}`);
-    console.log(`runway from ${today}: ${checkBundle(bundle, today)} days (minimum ${MIN_RUNWAY})`);
+    console.log(`runway from ${today}: ${checkBundle(bundle, today)} days of fresh cases (minimum ${MIN_RUNWAY})`);
     if (dryRun) console.log('dry run: nothing uploaded');
     else {
       const { client, bucket } = r;

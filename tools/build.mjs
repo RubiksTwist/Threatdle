@@ -2,14 +2,14 @@
 // from R2 through the Cloudflare API into build/private.json, which wrangler bundles into the Worker code. Needs
 // CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; R2_BUCKET overrides the bucket. Fails closed: nothing deploys without
 // the credentials, a bundle whose sha256 matches GAME_RUNTIME_BUNDLE_SHA256 when that is set, and an approved schedule
-// with a case for today. A runway under MIN_RUNWAY only warns, so code fixes still ship while the cases run low.
-//   node tools/build.mjs [--alert]   --alert also fails when the runway is under ALERT_RUNWAY days (the weekly check, runway.yml)
+// with a case for today. Under MIN_RUNWAY days of fresh cases it only warns, so code fixes still ship while cases repeat.
+//   node tools/build.mjs [--alert]   --alert also fails under ALERT_RUNWAY days of fresh cases (the weekly check, runway.yml)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dayOf } from '../public/js/rules.mjs';
 import { MIN_RUNWAY, ALERT_RUNWAY } from './schedule.mjs';
 import { bundleKey, checkBundle, sha256 } from './publish.mjs';
 
-const min = process.argv.includes('--alert') ? ALERT_RUNWAY : 1;  // 1: there is a case for today
+const min = process.argv.includes('--alert') ? ALERT_RUNWAY : 0;  // 0: a repeat today is fine
 
 try {
   const missing = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'].filter(k => !process.env[k]);
@@ -25,8 +25,8 @@ try {
   const today = dayOf(), n = checkBundle(JSON.parse(text), today, min);
   mkdirSync(new URL('../build/', import.meta.url), { recursive: true });
   writeFileSync(new URL('../build/private.json', import.meta.url), text);
-  console.log(`fetched r2://${bucket}/${key} (sha256 ${got}${want ? ', pinned' : ''}); runway from ${today}: ${n} days`);
-  if (n < MIN_RUNWAY) console.log(`::warning::schedule runway is ${n} days, under ${MIN_RUNWAY}: approve and publish more cases before it runs out in ${n} days`);
+  console.log(`fetched r2://${bucket}/${key} (sha256 ${got}${want ? ', pinned' : ''}); runway from ${today}: ${n} days of fresh cases`);
+  if (n < MIN_RUNWAY) console.log(`::warning::${n} days of fresh cases left, under ${MIN_RUNWAY}, then earlier cases repeat: approve and publish more cases`);
 } catch (e) {
   console.error(`build failed: ${e.message}`);
   process.exit(1);
