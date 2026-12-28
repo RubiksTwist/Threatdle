@@ -7,15 +7,15 @@
 // the GitHub Actions variable GAME_RUNTIME_BUNDLE_SHA256 to pin deploys to this exact bundle.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { dayOf, isDay } from '../public/js/rules.mjs';
-import { runway, MIN_RUNWAY } from './schedule.mjs';
+import { dayOf, daysBetween, isDay } from '../public/js/rules.mjs';
+import { extend, runway, MIN_RUNWAY } from './schedule.mjs';
 
 // bundle = { cases: [Case], schedule: { start: day, days: [{ analyst: caseId, hunter: caseId } | null] } }
 export const bundleKey = () => process.env.THREATDLE_BUNDLE_KEY || 'threatdle/two-modes/private.json';
 export const sha256 = text => createHash('sha256').update(text, 'utf8').digest('hex');
 
-// Throws unless every scheduled case is in the bundle and approved, and the schedule covers `min` days from today.
-export function checkBundle(bundle, today, min = MIN_RUNWAY) {
+// Throws unless every scheduled case is in the bundle and approved, and fresh cases last `min` days from today. Returns the days they last.
+export function checkBundle(bundle, today, min = 0) {
   const { cases, schedule } = bundle ?? {};
   if (!Array.isArray(cases) || !isDay(schedule?.start) || !Array.isArray(schedule.days)) throw new Error('bundle must be { cases: [...], schedule: { start, days } }');
   const byCase = new Map(cases.map(c => [c.id, c]));
@@ -24,8 +24,14 @@ export function checkBundle(bundle, today, min = MIN_RUNWAY) {
     if (byCase.get(id).reviewed !== true) throw new Error(`scheduled case ${id} is not approved`);
   }
   const n = runway(schedule, today);
-  if (n < min) throw new Error(`schedule runway from ${today} is ${n} days, minimum ${min}`);
+  if (n < min) throw new Error(`runway from ${today} is ${n} days of fresh cases, minimum ${min}`);
   return n;
+}
+// What a deploy ships: the published bundle with its schedule filled with repeats, so the game goes on when nothing new is published.
+export function deployBundle(bundle, today) {
+  const schedule = extend(bundle.schedule, bundle.cases.filter(c => c.reviewed === true), today);
+  if (!schedule.days[daysBetween(schedule.start, today)]) throw new Error(`no case is scheduled for ${today}`);
+  return { ...bundle, schedule };
 }
 
 export async function r2() {
@@ -50,7 +56,8 @@ if (import.meta.main) {
     const text = JSON.stringify(bundle), today = dayOf(), key = bundleKey();
     console.log(`bundle: ${bundle.cases.length} cases, ${schedule.days.length} days from ${schedule.start}, ${Buffer.byteLength(text)} bytes`);
     console.log(`key: ${key}\nsha256: ${sha256(text)}`);
-    console.log(`runway from ${today}: ${checkBundle(bundle, today)} days (minimum ${MIN_RUNWAY})`);
+    const n = checkBundle(bundle, today);
+    console.log(`runway from ${today}: ${n} days of fresh cases${n < MIN_RUNWAY ? `, under ${MIN_RUNWAY}: approve more` : ''}`);
     if (dryRun) console.log('dry run: nothing uploaded');
     else {
       const { client, bucket } = r;

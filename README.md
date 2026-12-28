@@ -11,9 +11,9 @@ The design contract is `docs/two-modes-design.md`.
 - `npm test`: unit tests for the rules core, the API and the scheduler.
 - `npm run check`: checks every drafted case (shape, facts, leaks, copied vendor text, the SOC Analyst elimination ladder).
 - `npm run export`: rebuilds `data/pool.json`, `public/pool.json`, `data/cases.json` and `data/review.md`.
-- `node tools/approve.mjs <case id> ...`, then `npm run export` and `npm run schedule`: approve reviewed cases and schedule them.
+- `node tools/approve.mjs <case id> ...`, then `npm run export` and `npm run schedule`: approve reviewed cases and schedule them for 365 days. When fresh cases run out, the case played longest ago repeats. New cases replace the coming repeats, never a day up to today.
 - Local play on draft cases: `npm run schedule:drafts`, then `npm run dev:drafts` (writes the drafts to `build/private.json` and starts `wrangler dev` on port 8787), then `npm run e2e` for the Playwright run at 390 and 1440 with axe. Screenshots land in `tests/screenshots/`.
-- `npm run build` fetches the answers from R2 into `build/private.json` and fails unless they verify and the approved schedule has a case for today. Under 60 days of runway it only warns. It also replaces a drafts bundle left by `npm run dev:drafts`.
+- `npm run build` fetches the answers from R2 into `build/private.json` and fails unless they verify and the approved schedule has a case for today. It fills the schedule with repeats for a year, so the game goes on when nothing new is published. Under 60 days of fresh cases it only warns. It also replaces a drafts bundle left by `npm run dev:drafts`.
 
 Writing new cases: `docs/drafting-cases.md`.
 
@@ -37,7 +37,7 @@ GitHub Actions is the only deploy path (`.github/workflows/ci.yml`):
 
 - Every pull request and every push to `main` runs `npm test`.
 - Every push to `main` then runs `node tools/build.mjs`, applies new D1 migrations, and runs `wrangler deploy`. Deploys never overlap. A newer push replaces a deploy that is still waiting to start.
-- Every Monday `.github/workflows/runway.yml` runs `node tools/build.mjs --alert`, which fails when the schedule in R2 has under 75 days left. It never deploys. A red run means approve and publish more cases.
+- Every Monday `.github/workflows/runway.yml` runs `node tools/build.mjs --alert`, which fails when the schedule in R2 has under 75 days of fresh cases left. It never deploys. A red run means approve and publish more cases.
 
 Never connect this repo to Workers Builds. Cloudflare's build service costs build minutes and would need the R2 credentials. There is no deploy command for your own machine.
 
@@ -49,7 +49,7 @@ The deploy job needs these repository settings (**Settings > Secrets and variabl
 
 The deploy reads the bundle from bucket `threatdle-runtime` at the default object key. Publish with `R2_BUCKET=threatdle-runtime` and without `THREATDLE_BUNDLE_KEY`.
 
-To ship new answers:
+To ship new answers (while cases repeat, do `npm run schedule` and all three steps on the same New York day, because a later deploy would swap days that already played):
 
 1. Run `node tools/publish.mjs`. It uploads the bundle and prints its sha256.
 2. If you pin deploys, set the variable: `gh variable set GAME_RUNTIME_BUNDLE_SHA256 --body <sha256>`.

@@ -1,5 +1,6 @@
-# Weekly check that the case schedule in R2 has at least ALERT_RUNWAY days left (tools/schedule.mjs).
-# Red means approve and publish more cases soon. It never deploys; deploys only stop when no case is left for today.
+# Weekly check that the case schedule in R2 has at least ALERT_RUNWAY days of fresh cases left (tools/schedule.mjs).
+# Red means approve and publish more cases soon, before earlier cases repeat or while they do. It never deploys;
+# deploys only stop when there is no case for today.
 name: Runway
 
 on:
