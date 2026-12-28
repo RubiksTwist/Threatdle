@@ -99,5 +99,5 @@ test('runway counts the days until the first repeat in either mode, also after r
   assert.equal(new Set(u.days.slice(0, 36).map(d => d.hunter)).size, 36, 'hunter plays on fresh cases while analyst repeats');
   assert.equal(runway(u, today), 20);
   const t = extend(s, added, addDays(today, 30));
-  assert.equal(runway(t, addDays(today, 31)), 16);
+  assert.deepEqual([30, 31].map(n => runway(t, addDays(today, n))), [16, 16], 'a repeat playing today does not hide the fresh cases after it');
 });

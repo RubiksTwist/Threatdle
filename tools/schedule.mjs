@@ -48,9 +48,10 @@ export function extend(schedule, cases, today) {
   }
   return { start, days };
 }
-// Days from today until the first repeat day, or until the schedule ends.
+// Days of fresh cases until the next repeat day, or until the schedule ends. A repeat playing today is skipped: today can no
+// longer change, and it must not block publishing the fresh cases that follow it.
 export function runway({ start, days }, today) {
-  const from = daysBetween(start, today), end = days.findIndex((_, i) => i >= from && isRepeat(days, i));
+  const now = daysBetween(start, today), from = isRepeat(days, now) ? now + 1 : now, end = days.findIndex((_, i) => i >= from && isRepeat(days, i));
   return Math.max(0, (end < 0 ? days.length : end) - from);
 }
 
